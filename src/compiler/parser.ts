@@ -6889,8 +6889,8 @@ namespace Parser {
         const openParenParsed = parseExpected(SyntaxKind.OpenParenToken);
         const expression = allowInAnd(parseExpression);
         parseExpectedMatchingBrackets(SyntaxKind.OpenParenToken, SyntaxKind.CloseParenToken, openParenParsed, openParenPosition);
-        const thenStatement = parseStatement();
-        const elseStatement = parseOptional(SyntaxKind.ElseKeyword) ? parseStatement() : undefined;
+        const thenStatement = parseEmbeddedStatement();
+        const elseStatement = parseOptional(SyntaxKind.ElseKeyword) ? parseEmbeddedStatement() : undefined;
         return withJSDoc(finishNode(factoryCreateIfStatement(expression, thenStatement, elseStatement), pos), hasJSDoc);
     }
 
@@ -6898,7 +6898,7 @@ namespace Parser {
         const pos = getNodePos();
         const hasJSDoc = hasPrecedingJSDocComment();
         parseExpected(SyntaxKind.DoKeyword);
-        const statement = parseStatement();
+        const statement = parseEmbeddedStatement();
         parseExpected(SyntaxKind.WhileKeyword);
         const openParenPosition = scanner.getTokenStart();
         const openParenParsed = parseExpected(SyntaxKind.OpenParenToken);
@@ -6921,7 +6921,7 @@ namespace Parser {
         const openParenParsed = parseExpected(SyntaxKind.OpenParenToken);
         const expression = allowInAnd(parseExpression);
         parseExpectedMatchingBrackets(SyntaxKind.OpenParenToken, SyntaxKind.CloseParenToken, openParenParsed, openParenPosition);
-        const statement = parseStatement();
+        const statement = parseEmbeddedStatement();
         return withJSDoc(finishNode(factoryCreateWhileStatement(expression, statement), pos), hasJSDoc);
     }
 
@@ -6951,12 +6951,12 @@ namespace Parser {
         if (awaitToken ? parseExpected(SyntaxKind.OfKeyword) : parseOptional(SyntaxKind.OfKeyword)) {
             const expression = allowInAnd(() => parseAssignmentExpressionOrHigher(/*allowReturnTypeInArrowFunction*/ true));
             parseExpected(SyntaxKind.CloseParenToken);
-            node = factoryCreateForOfStatement(awaitToken, initializer, expression, parseStatement());
+            node = factoryCreateForOfStatement(awaitToken, initializer, expression, parseEmbeddedStatement());
         }
         else if (parseOptional(SyntaxKind.InKeyword)) {
             const expression = allowInAnd(parseExpression);
             parseExpected(SyntaxKind.CloseParenToken);
-            node = factory.createForInStatement(initializer, expression, parseStatement());
+            node = factory.createForInStatement(initializer, expression, parseEmbeddedStatement());
         }
         else {
             parseExpected(SyntaxKind.SemicolonToken);
@@ -6968,7 +6968,7 @@ namespace Parser {
                 ? allowInAnd(parseExpression)
                 : undefined;
             parseExpected(SyntaxKind.CloseParenToken);
-            node = factoryCreateForStatement(initializer, condition, incrementor, parseStatement());
+            node = factoryCreateForStatement(initializer, condition, incrementor, parseEmbeddedStatement());
         }
 
         return withJSDoc(finishNode(node, pos) as ForStatement | ForInOrOfStatement, hasJSDoc);
@@ -7005,7 +7005,7 @@ namespace Parser {
         const openParenParsed = parseExpected(SyntaxKind.OpenParenToken);
         const expression = allowInAnd(parseExpression);
         parseExpectedMatchingBrackets(SyntaxKind.OpenParenToken, SyntaxKind.CloseParenToken, openParenParsed, openParenPosition);
-        const statement = doInsideOfContext(NodeFlags.InWithStatement, parseStatement);
+        const statement = doInsideOfContext(NodeFlags.InWithStatement, parseEmbeddedStatement);
         return withJSDoc(finishNode(factory.createWithStatement(expression, statement), pos), hasJSDoc);
     }
 
@@ -7130,7 +7130,7 @@ namespace Parser {
         const hasParen = token() === SyntaxKind.OpenParenToken;
         const expression = allowInAnd(parseExpression);
         if (isIdentifierNode(expression) && parseOptional(SyntaxKind.ColonToken)) {
-            node = factory.createLabeledStatement(expression, parseStatement());
+            node = factory.createLabeledStatement(expression, parseEmbeddedStatement());
         }
         else {
             if (!tryParseSemicolon()) {
@@ -7339,6 +7339,11 @@ namespace Parser {
         return lookAhead(nextTokenIsBindingIdentifierOrStartOfDestructuring);
     }
 
+    function nextTokenIsOnNewLineAndNotOpenBracket() {
+        nextToken();
+        return scanner.hasPrecedingLineBreak() && token() !== SyntaxKind.OpenBracketToken;
+    }
+
     function nextTokenIsBindingIdentifierOrStartOfDestructuringOnSameLineDisallowOf() {
         return nextTokenIsBindingIdentifierOrStartOfDestructuringOnSameLine(/*disallowOf*/ true);
     }
@@ -7375,6 +7380,17 @@ namespace Parser {
         // |ObjectBindingPattern| so that we can report a grammar error during check. We don't parse out
         // |ArrayBindingPattern| since it potentially conflicts with element access (i.e., `await using[x]`).
         return lookAhead(nextTokenIsUsingKeywordThenBindingIdentifierOrStartOfObjectDestructuringOnSameLine);
+    }
+
+    // The body of an 'if', 'do', 'while', 'for', 'with' or labeled statement is a Statement, which unlike a
+    // StatementListItem is never a lexical declaration. There, 'let' followed by a line break is an identifier
+    // and automatic semicolon insertion ends the statement. 'let [' still starts a (disallowed) declaration,
+    // since no ExpressionStatement may start with it.
+    function parseEmbeddedStatement(): Statement {
+        if (token() === SyntaxKind.LetKeyword && lookAhead(nextTokenIsOnNewLineAndNotOpenBracket)) {
+            return parseExpressionOrLabeledStatement();
+        }
+        return parseStatement();
     }
 
     function parseStatement(): Statement {
