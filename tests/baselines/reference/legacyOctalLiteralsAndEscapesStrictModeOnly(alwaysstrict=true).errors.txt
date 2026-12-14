@@ -1,0 +1,83 @@
+a.js(1,10): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+a.js(2,10): error TS1489: Decimals with leading zeros are not allowed.
+a.js(3,10): error TS1121: Octal literals are not allowed. Use the syntax '-0o10'.
+a.js(4,10): error TS1489: Decimals with leading zeros are not allowed.
+a.js(5,11): error TS1487: Octal escape sequences are not allowed. Use the syntax '\x07'.
+a.js(6,11): error TS1488: Escape sequence '\8' is not allowed.
+a.js(7,13): error TS1487: Octal escape sequences are not allowed. Use the syntax '\x00'.
+a.js(7,16): error TS1487: Octal escape sequences are not allowed. Use the syntax '\xff'.
+a.js(7,20): error TS1488: Escape sequence '\9' is not allowed.
+a.js(12,12): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+a.js(15,6): error TS1487: Octal escape sequences are not allowed. Use the syntax '\x07'.
+a.js(20,17): error TS1488: Escape sequence '\8' is not allowed.
+a.js(20,23): error TS1489: Decimals with leading zeros are not allowed.
+b.ts(1,10): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+b.ts(2,10): error TS1489: Decimals with leading zeros are not allowed.
+b.ts(3,11): error TS1487: Octal escape sequences are not allowed. Use the syntax '\x07'.
+b.ts(4,11): error TS1488: Escape sequence '\9' is not allowed.
+
+
+==== a.js (13 errors) ====
+    var n1 = 010;
+             ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    var n2 = 08;
+             ~~
+!!! error TS1489: Decimals with leading zeros are not allowed.
+    var n3 = -010;
+             ~~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '-0o10'.
+    var n4 = 09.5;
+             ~~~~
+!!! error TS1489: Decimals with leading zeros are not allowed.
+    var s1 = "\07";
+              ~~~
+!!! error TS1487: Octal escape sequences are not allowed. Use the syntax '\x07'.
+    var s2 = "\8";
+              ~~
+!!! error TS1488: Escape sequence '\8' is not allowed.
+    var s3 = '\0\08\377\9';
+                ~~
+!!! error TS1487: Octal escape sequences are not allowed. Use the syntax '\x00'.
+                   ~~~~
+!!! error TS1487: Octal escape sequences are not allowed. Use the syntax '\xff'.
+                       ~~
+!!! error TS1488: Escape sequence '\9' is not allowed.
+    
+    // Strict mode code is still checked
+    function f() {
+        "use strict";
+        return 010;
+               ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    }
+    function g() {
+        "\07";
+         ~~~
+!!! error TS1487: Octal escape sequences are not allowed. Use the syntax '\x07'.
+        "use strict";
+    }
+    class C {
+        m() {
+            return "\8" + 08;
+                    ~~
+!!! error TS1488: Escape sequence '\8' is not allowed.
+                          ~~
+!!! error TS1489: Decimals with leading zeros are not allowed.
+        }
+    }
+    
+==== b.ts (4 errors) ====
+    var m1 = 010;
+             ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    var m2 = 08;
+             ~~
+!!! error TS1489: Decimals with leading zeros are not allowed.
+    var t1 = "\07";
+              ~~~
+!!! error TS1487: Octal escape sequences are not allowed. Use the syntax '\x07'.
+    var t2 = "\9";
+              ~~
+!!! error TS1488: Escape sequence '\9' is not allowed.
+    

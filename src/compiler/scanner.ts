@@ -106,6 +106,14 @@ export interface Scanner {
     // can be provided to have the scanner only scan a portion of the text.
     setText(text: string | undefined, start?: number, length?: number): void;
     setOnError(onError: ErrorCallback | undefined): void;
+    /**
+     * Sets the callback for errors that apply only to strict mode code: legacy octal and non-octal decimal integer
+     * literals, and legacy octal and non-octal decimal escape sequences in string literals. They are not reported to
+     * the `onError` callback, since whether code is strict is not known while scanning.
+     *
+     * @internal
+     */
+    setOnStrictModeError(onStrictModeError: ErrorCallback | undefined): void;
     setScriptTarget(scriptTarget: ScriptTarget): void;
     setLanguageVariant(variant: LanguageVariant): void;
     setScriptKind(scriptKind: ScriptKind): void;
@@ -1006,6 +1014,7 @@ const enum EscapeSequenceScanningFlags {
     AnnexB = 1 << 3,
     AnyUnicodeMode = 1 << 4,
     AtomEscape = 1 << 5,
+    StringLiteral = 1 << 6,
 
     ReportInvalidEscapeErrors = RegularExpression | ReportErrors,
     AllowExtendedUnicodeEscape = String | AnyUnicodeMode,
@@ -1053,6 +1062,7 @@ export function createScanner(
     var skipJsDocLeadingAsterisks = 0;
 
     var scriptKind = ScriptKind.Unknown;
+    var onStrictModeError: ErrorCallback | undefined;
     var jsDocParsingMode = JSDocParsingMode.ParseAll;
 
     setText(text, start, length);
@@ -1103,6 +1113,7 @@ export function createScanner(
         setScriptKind,
         setJSDocParsingMode,
         setOnError,
+        setOnStrictModeError,
         resetTokenState,
         setTextPos: resetTokenState,
         setSkipJsDocLeadingAsterisks,
@@ -1164,6 +1175,15 @@ export function createScanner(
             const oldPos = pos;
             pos = errPos;
             onError(message, length || 0, arg0);
+            pos = oldPos;
+        }
+    }
+
+    function strictModeError(message: DiagnosticMessage, errPos: number, length: number, arg0?: any): void {
+        if (onStrictModeError) {
+            const oldPos = pos;
+            pos = errPos;
+            onStrictModeError(message, length, arg0);
             pos = oldPos;
         }
     }
@@ -1260,7 +1280,7 @@ export function createScanner(
                 const withMinus = token === SyntaxKind.MinusToken;
                 const literal = (withMinus ? "-" : "") + "0o" + (+tokenValue).toString(8);
                 if (withMinus) start--;
-                error(Diagnostics.Octal_literals_are_not_allowed_Use_the_syntax_0, start, pos - start, literal);
+                strictModeError(Diagnostics.Octal_literals_are_not_allowed_Use_the_syntax_0, start, pos - start, literal);
                 return SyntaxKind.NumericLiteral;
             }
         }
@@ -1303,7 +1323,7 @@ export function createScanner(
         }
 
         if (tokenFlags & TokenFlags.ContainsLeadingZero) {
-            error(Diagnostics.Decimals_with_leading_zeros_are_not_allowed, start, end - start);
+            strictModeError(Diagnostics.Decimals_with_leading_zeros_are_not_allowed, start, end - start);
             // if a literal has a leading zero, it must not be bigint
             tokenValue = "" + +result;
             return SyntaxKind.NumericLiteral;
@@ -1439,7 +1459,7 @@ export function createScanner(
             }
             if (ch === CharacterCodes.backslash && !jsxAttributeString) {
                 result += text.substring(start, pos);
-                result += scanEscapeSequence(EscapeSequenceScanningFlags.String | EscapeSequenceScanningFlags.ReportErrors);
+                result += scanEscapeSequence(EscapeSequenceScanningFlags.String | EscapeSequenceScanningFlags.StringLiteral | EscapeSequenceScanningFlags.ReportErrors);
                 start = pos;
                 continue;
             }
@@ -1576,6 +1596,12 @@ export function createScanner(
                     pos++;
                 }
                 // '\47'
+                if (flags & EscapeSequenceScanningFlags.StringLiteral) {
+                    tokenFlags |= TokenFlags.ContainsLegacyOctalEscape;
+                    const code = parseInt(text.substring(start + 1, pos), 8);
+                    strictModeError(Diagnostics.Octal_escape_sequences_are_not_allowed_Use_the_syntax_0, start, pos - start, "\\x" + code.toString(16).padStart(2, "0"));
+                    return String.fromCharCode(code);
+                }
                 tokenFlags |= TokenFlags.ContainsInvalidEscape;
                 if (flags & EscapeSequenceScanningFlags.ReportInvalidEscapeErrors) {
                     const code = parseInt(text.substring(start + 1, pos), 8);
@@ -1591,6 +1617,11 @@ export function createScanner(
             case CharacterCodes._8:
             case CharacterCodes._9:
                 // the invalid '\8' and '\9'
+                if (flags & EscapeSequenceScanningFlags.StringLiteral) {
+                    tokenFlags |= TokenFlags.ContainsLegacyOctalEscape;
+                    strictModeError(Diagnostics.Escape_sequence_0_is_not_allowed, start, pos - start, text.substring(start, pos));
+                    return String.fromCharCode(ch);
+                }
                 tokenFlags |= TokenFlags.ContainsInvalidEscape;
                 if (flags & EscapeSequenceScanningFlags.ReportInvalidEscapeErrors) {
                     if (flags & EscapeSequenceScanningFlags.RegularExpression && !(flags & EscapeSequenceScanningFlags.AtomEscape)) {
@@ -3998,6 +4029,10 @@ export function createScanner(
 
     function setOnError(errorCallback: ErrorCallback | undefined) {
         onError = errorCallback;
+    }
+
+    function setOnStrictModeError(errorCallback: ErrorCallback | undefined) {
+        onStrictModeError = errorCallback;
     }
 
     function setScriptTarget(scriptTarget: ScriptTarget) {

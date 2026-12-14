@@ -39,6 +39,7 @@ import {
     createDiagnosticForNodeInSourceFile,
     createFileDiagnostic,
     createQueue,
+    createScanner,
     createSymbolTable,
     Debug,
     Declaration,
@@ -236,6 +237,7 @@ import {
     JsxAttribute,
     JsxAttributes,
     LabeledStatement,
+    LanguageVariant,
     length,
     LiteralLikeElementAccessExpression,
     MappedTypeNode,
@@ -255,6 +257,7 @@ import {
     nodeIsPresent,
     NonNullChain,
     NonNullExpression,
+    NumericLiteral,
     objectAllocator,
     ObjectLiteralExpression,
     OptionalChain,
@@ -281,6 +284,7 @@ import {
     ShorthandPropertyAssignment,
     SignatureDeclaration,
     skipParentheses,
+    skipTrivia,
     some,
     SourceFile,
     SpreadElement,
@@ -295,6 +299,7 @@ import {
     SyntaxKind,
     ThisExpression,
     ThrowStatement,
+    TokenFlags,
     tokenToString,
     tracing,
     TracingNode,
@@ -2743,6 +2748,31 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         }
     }
 
+    function checkStrictModeNumericLiteral(node: NumericLiteral) {
+        if (inStrictMode && node.numericLiteralFlags & (TokenFlags.Octal | TokenFlags.ContainsLeadingZero)) {
+            // Rescan a negated literal from its minus sign, so that the suggested replacement keeps the sign.
+            const literal = isPrefixUnaryExpression(node.parent) && node.parent.operator === SyntaxKind.MinusToken ? node.parent : node;
+            reportStrictModeLiteralErrors(literal);
+        }
+    }
+
+    function checkStrictModeStringLiteral(node: StringLiteral) {
+        if (inStrictMode && node.hasLegacyOctalEscape) {
+            reportStrictModeLiteralErrors(node);
+        }
+    }
+
+    // Legacy octal literals and escape sequences are errors only in strict mode code. The scanner reports them to
+    // its strict mode error callback, which the parser leaves unset, so they are reported here.
+    function reportStrictModeLiteralErrors(node: Node) {
+        const start = skipTrivia(file.text, node.pos);
+        const scanner = createScanner(file.languageVersion, /*skipTrivia*/ true, LanguageVariant.Standard, file.text, /*onError*/ undefined, start, node.end - start);
+        scanner.setOnStrictModeError((message, length, arg0) => {
+            file.bindDiagnostics.push(createFileDiagnostic(file, scanner.getTokenEnd(), length, message, arg0));
+        });
+        while (scanner.scan() !== SyntaxKind.EndOfFileToken);
+    }
+
     function errorOnFirstToken(node: Node, message: DiagnosticMessage, ...args: DiagnosticArguments) {
         const span = getSpanOfTokenAtPosition(file, node.pos);
         file.bindDiagnostics.push(createFileDiagnostic(file, span.start, span.length, message, ...args));
@@ -2946,6 +2976,10 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
                 return checkStrictModeWithStatement(node as WithStatement);
             case SyntaxKind.LabeledStatement:
                 return checkStrictModeLabeledStatement(node as LabeledStatement);
+            case SyntaxKind.NumericLiteral:
+                return checkStrictModeNumericLiteral(node as NumericLiteral);
+            case SyntaxKind.StringLiteral:
+                return checkStrictModeStringLiteral(node as StringLiteral);
             case SyntaxKind.ThisType:
                 seenThisKeyword = true;
                 return;

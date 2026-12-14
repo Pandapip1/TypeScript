@@ -1381,6 +1381,10 @@ const plainJSErrors = new Set<number>([
     Diagnostics.Code_contained_in_a_class_is_evaluated_in_JavaScript_s_strict_mode_which_does_not_allow_this_use_of_0_For_more_information_see_https_Colon_Slash_Slashdeveloper_mozilla_org_Slashen_US_Slashdocs_SlashWeb_SlashJavaScript_SlashReference_SlashStrict_mode.code,
     Diagnostics.Invalid_use_of_0_Modules_are_automatically_in_strict_mode.code,
     Diagnostics.Invalid_use_of_0_in_strict_mode.code,
+    Diagnostics.Octal_literals_are_not_allowed_Use_the_syntax_0.code,
+    Diagnostics.Decimals_with_leading_zeros_are_not_allowed.code,
+    Diagnostics.Octal_escape_sequences_are_not_allowed_Use_the_syntax_0.code,
+    Diagnostics.Escape_sequence_0_is_not_allowed.code,
     Diagnostics.A_label_is_not_allowed_here.code,
     Diagnostics.with_statements_are_not_allowed_in_strict_mode.code,
     // grammar errors

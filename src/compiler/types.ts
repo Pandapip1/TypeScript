@@ -2368,6 +2368,8 @@ export interface StringLiteral extends LiteralExpression, Declaration {
      * @internal
      */
     readonly singleQuote?: boolean;
+    /** @internal */
+    hasLegacyOctalEscape?: boolean;
 }
 
 export type StringLiteralLike = StringLiteral | NoSubstitutionTemplateLiteral;
@@ -2842,11 +2844,13 @@ export const enum TokenFlags {
     /** @internal */
     PrecedingJSDocLeadingAsterisks = 1 << 15,
     /** @internal */
+    ContainsLegacyOctalEscape = 1 << 16, // e.g. `"\07"` or `"\8"`
+    /** @internal */
     BinaryOrOctalSpecifier = BinarySpecifier | OctalSpecifier,
     /** @internal */
     WithSpecifier = HexSpecifier | BinaryOrOctalSpecifier,
     /** @internal */
-    StringLiteralFlags = HexEscape | UnicodeEscape | ExtendedUnicodeEscape | ContainsInvalidEscape,
+    StringLiteralFlags = HexEscape | UnicodeEscape | ExtendedUnicodeEscape | ContainsInvalidEscape | ContainsLegacyOctalEscape,
     /** @internal */
     NumericLiteralFlags = Scientific | Octal | ContainsLeadingZero | WithSpecifier | ContainsSeparator | ContainsInvalidSeparator,
     /** @internal */

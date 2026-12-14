@@ -3774,6 +3774,10 @@ namespace Parser {
             node.hasExtendedUnicodeEscape = true;
         }
 
+        if (kind === SyntaxKind.StringLiteral && scanner.getTokenFlags() & TokenFlags.ContainsLegacyOctalEscape) {
+            (node as StringLiteral).hasLegacyOctalEscape = true;
+        }
+
         if (scanner.isUnterminated()) {
             node.isUnterminated = true;
         }
