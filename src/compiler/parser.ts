@@ -6933,9 +6933,10 @@ namespace Parser {
         parseExpected(SyntaxKind.OpenParenToken);
 
         let initializer!: VariableDeclarationList | Expression;
+        let letIdentifier: TextRange | undefined;
         if (token() !== SyntaxKind.SemicolonToken) {
             if (
-                token() === SyntaxKind.VarKeyword || token() === SyntaxKind.LetKeyword || token() === SyntaxKind.ConstKeyword ||
+                token() === SyntaxKind.VarKeyword || token() === SyntaxKind.LetKeyword && isLetDeclaration() || token() === SyntaxKind.ConstKeyword ||
                 token() === SyntaxKind.UsingKeyword && lookAhead(nextTokenIsBindingIdentifierOrStartOfDestructuringOnSameLineDisallowOf) ||
                 // this one is meant to allow of
                 token() === SyntaxKind.AwaitKeyword && lookAhead(nextTokenIsUsingKeywordThenBindingIdentifierOrStartOfObjectDestructuringOnSameLine)
@@ -6943,12 +6944,20 @@ namespace Parser {
                 initializer = parseVariableDeclarationList(/*inForStatementInitializer*/ true);
             }
             else {
+                // A 'let' that does not start a declaration is an identifier, as in 'for (let in obj)'. A 'for...of'
+                // head may not start with it.
+                if (token() === SyntaxKind.LetKeyword) {
+                    letIdentifier = { pos: scanner.getTokenStart(), end: scanner.getTokenEnd() };
+                }
                 initializer = disallowInAnd(parseExpression);
             }
         }
 
         let node: IterationStatement;
         if (awaitToken ? parseExpected(SyntaxKind.OfKeyword) : parseOptional(SyntaxKind.OfKeyword)) {
+            if (letIdentifier) {
+                parseErrorAtRange(letIdentifier, Diagnostics.The_left_hand_side_of_a_for_of_statement_may_not_start_with_let);
+            }
             const expression = allowInAnd(() => parseAssignmentExpressionOrHigher(/*allowReturnTypeInArrowFunction*/ true));
             parseExpected(SyntaxKind.CloseParenToken);
             node = factoryCreateForOfStatement(awaitToken, initializer, expression, parseEmbeddedStatement());

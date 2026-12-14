@@ -11,6 +11,7 @@ for (let of [1,2,3]) {}
 >of : Symbol(of, Decl(invalidLetInForOfAndForIn_ES5.ts, 4, 8))
 
 for (let in [1,2,3]) {}
+>let : Symbol(let, Decl(invalidLetInForOfAndForIn_ES5.ts, 3, 3))
  
 
 

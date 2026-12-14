@@ -1,0 +1,43 @@
+forInOfLetIdentifier.ts(1,5): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+forInOfLetIdentifier.ts(4,6): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+forInOfLetIdentifier.ts(5,6): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+forInOfLetIdentifier.ts(6,6): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+forInOfLetIdentifier.ts(7,6): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+forInOfLetIdentifier.ts(7,15): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+forInOfLetIdentifier.ts(7,24): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+forInOfLetIdentifier.ts(8,7): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+
+
+==== forInOfLetIdentifier.ts (8 errors) ====
+    var let: any, obj: any = {}, arr: any[] = [];
+        ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    
+    // 'let' not followed by a binding identifier, '{' or '[' is an identifier
+    for (let in obj);
+         ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    for (let.x in obj);
+         ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    for (let; false;);
+         ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    for (let = 0; let < 1; let++);
+         ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+                  ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+                           ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    for ((let) of arr);
+          ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    
+    // Still declarations
+    for (let of of arr);
+    for (let k in obj);
+    for (let [a] of arr);
+    for (let
+        b in obj);
+    

@@ -4,9 +4,10 @@ invalidLetInForOfAndForIn_ES5.ts(5,14): error TS2695: Left side of comma operato
 invalidLetInForOfAndForIn_ES5.ts(5,14): error TS2695: Left side of comma operator is unused and has no side effects.
 invalidLetInForOfAndForIn_ES5.ts(5,19): error TS1005: ';' expected.
 invalidLetInForOfAndForIn_ES5.ts(5,20): error TS1128: Declaration or statement expected.
+invalidLetInForOfAndForIn_ES5.ts(7,6): error TS2405: The left-hand side of a 'for...in' statement must be of type 'string' or 'any'.
 
 
-==== invalidLetInForOfAndForIn_ES5.ts (6 errors) ====
+==== invalidLetInForOfAndForIn_ES5.ts (7 errors) ====
     // This should be an error
     // More details: http://www.ecma-international.org/ecma-262/6.0/#sec-iteration-statements
     
@@ -26,6 +27,8 @@ invalidLetInForOfAndForIn_ES5.ts(5,20): error TS1128: Declaration or statement e
 !!! error TS1128: Declaration or statement expected.
     
     for (let in [1,2,3]) {}
+         ~~~
+!!! error TS2405: The left-hand side of a 'for...in' statement must be of type 'string' or 'any'.
      
     
     

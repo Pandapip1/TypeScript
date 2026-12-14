@@ -1,0 +1,21 @@
+forOfLetIdentifierDisallowed.ts(4,6): error TS1550: The left-hand side of a 'for...of' statement may not start with 'let'.
+forOfLetIdentifierDisallowed.ts(5,6): error TS1550: The left-hand side of a 'for...of' statement may not start with 'let'.
+forOfLetIdentifierDisallowed.ts(7,16): error TS1550: The left-hand side of a 'for...of' statement may not start with 'let'.
+
+
+==== forOfLetIdentifierDisallowed.ts (3 errors) ====
+    var let: any, arr: any[] = [];
+    
+    // A 'for...of' head may not start with 'let'
+    for (let.x of arr);
+         ~~~
+!!! error TS1550: The left-hand side of a 'for...of' statement may not start with 'let'.
+    for (let().y of arr);
+         ~~~
+!!! error TS1550: The left-hand side of a 'for...of' statement may not start with 'let'.
+    async function f() {
+        for await (let.x of arr);
+                   ~~~
+!!! error TS1550: The left-hand side of a 'for...of' statement may not start with 'let'.
+    }
+    

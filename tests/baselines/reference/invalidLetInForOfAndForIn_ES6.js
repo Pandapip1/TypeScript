@@ -20,4 +20,4 @@ var let = 10;
 for (let of, []; 1, 2, 3; )
     ;
 { }
-for (let  in [1, 2, 3]) { }
+for (let in [1, 2, 3]) { }

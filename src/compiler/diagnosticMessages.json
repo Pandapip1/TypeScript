@@ -1860,6 +1860,10 @@
         "category": "Message",
         "code": 1549
     },
+    "The left-hand side of a 'for...of' statement may not start with 'let'.": {
+        "category": "Error",
+        "code": 1550
+    },
 
     "The types of '{0}' are incompatible between these types.": {
         "category": "Error",
