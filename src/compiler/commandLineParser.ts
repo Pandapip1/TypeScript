@@ -1008,12 +1008,9 @@ const commandOptionsWithoutBuild: CommandLineOption[] = [
     {
         name: "alwaysStrict",
         type: "boolean",
-        affectsSourceFile: true,
-        affectsEmit: true,
-        affectsBuildInfo: true,
-        category: Diagnostics.Type_Checking,
-        description: Diagnostics.Ensure_use_strict_is_always_emitted,
-        defaultValueDescription: true,
+        category: Diagnostics.Backwards_Compatibility,
+        description: Diagnostics.No_longer_supported_In_early_versions_parsed_every_file_in_strict_mode_and_emitted_use_strict_Strict_mode_now_follows_the_file_kind_and_the_module_goal,
+        defaultValueDescription: false,
     },
 
     // Additional Checks

@@ -2160,12 +2160,22 @@ export function isEffectiveExternalModule(node: SourceFile, compilerOptions: Com
 
 /**
  * Returns whether the top level of a source file is strict mode code without any directive: TypeScript files are
- * always strict, and other files are strict when their goal is a module.
+ * always strict, `.mjs` files have the Module goal and are strict, `.cjs` files are CommonJS and are not, and other
+ * JavaScript files and declaration files are strict when their goal is a module.
  *
  * @internal
  */
 export function isSourceFileStrictByKindOrGoal(node: SourceFile): boolean {
-    return !node.isDeclarationFile && (node.scriptKind === ScriptKind.TS || node.scriptKind === ScriptKind.TSX) || isExternalModule(node);
+    switch (node.scriptKind) {
+        case ScriptKind.TS:
+        case ScriptKind.TSX:
+            return !node.isDeclarationFile || isExternalModule(node);
+        case ScriptKind.JS:
+        case ScriptKind.JSX:
+            return fileExtensionIs(node.fileName, Extension.Mjs) || !fileExtensionIs(node.fileName, Extension.Cjs) && isExternalModule(node);
+        default:
+            return false;
+    }
 }
 
 /**
@@ -9266,13 +9276,6 @@ const _computedOptions = createComputedCompilerOptions({
             return getStrictOptionValue(compilerOptions, "strictBuiltinIteratorReturn");
         },
     },
-    // Previously a strict-mode flag, but no longer.
-    alwaysStrict: {
-        dependencies: [],
-        computeValue: compilerOptions => {
-            return compilerOptions.alwaysStrict !== false;
-        },
-    },
     useUnknownInCatchVariables: {
         dependencies: ["strict"],
         computeValue: compilerOptions => {
@@ -9318,8 +9321,6 @@ export const getAreDeclarationMapsEnabled: (compilerOptions: CompilerOptions) =>
 export const getAllowJSCompilerOption: (compilerOptions: CompilerOptions) => boolean = _computedOptions.allowJs.computeValue;
 /** @internal */
 export const getUseDefineForClassFields: (compilerOptions: CompilerOptions) => boolean = _computedOptions.useDefineForClassFields.computeValue;
-/** @internal */
-export const getAlwaysStrict: (compilerOptions: CompilerOptions) => boolean = _computedOptions.alwaysStrict.computeValue;
 
 /** @internal */
 export function emitModuleKindIsNonNodeESM(moduleKind: ModuleKind): boolean {

@@ -1,5 +1,18 @@
 letWithNewlineInStatementPosition.js(34,12): error TS1156: 'let' declarations can only be declared inside a block.
 letWithNewlineInStatementPosition.js(35,12): error TS1156: 'let' declarations can only be declared inside a block.
+letWithNewlineInStatementPositionStrict.ts(2,5): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+letWithNewlineInStatementPositionStrict.ts(4,12): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+letWithNewlineInStatementPositionStrict.ts(7,12): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+letWithNewlineInStatementPositionStrict.ts(10,20): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+letWithNewlineInStatementPositionStrict.ts(13,4): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+letWithNewlineInStatementPositionStrict.ts(16,15): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+letWithNewlineInStatementPositionStrict.ts(19,17): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+letWithNewlineInStatementPositionStrict.ts(22,20): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+letWithNewlineInStatementPositionStrict.ts(25,20): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+letWithNewlineInStatementPositionStrict.ts(28,5): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+letWithNewlineInStatementPositionStrict.ts(31,5): error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+letWithNewlineInStatementPositionStrict.ts(35,12): error TS1156: 'let' declarations can only be declared inside a block.
+letWithNewlineInStatementPositionStrict.ts(36,12): error TS1156: 'let' declarations can only be declared inside a block.
 
 
 ==== letWithNewlineInStatementPosition.js (2 errors) ====
@@ -49,5 +62,77 @@ letWithNewlineInStatementPosition.js(35,12): error TS1156: 'let' declarations ca
     {
         let
         z = 1;
+    }
+    
+==== letWithNewlineInStatementPositionStrict.ts (13 errors) ====
+    // TypeScript files are strict mode code, where 'let' is a reserved word
+    var let: any, y: any;
+        ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    
+    if (false) let // ASI
+               ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    {}
+    
+    if (false) let // ASI
+               ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    y = 1;
+    
+    if (false) {} else let
+                       ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    y = 1;
+    
+    do let
+       ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    while (false);
+    
+    while (false) let
+                  ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    {}
+    
+    for (; false; ) let
+                    ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    y = 1;
+    
+    for (var k2 in {}) let
+                       ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    {}
+    
+    for (var v2 of []) let
+                       ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    y = 1;
+    
+    L3: let
+        ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    {}
+    
+    L4: let
+        ~~~
+!!! error TS1212: Identifier expected. 'let' is a reserved word in strict mode.
+    y = 1;
+    
+    // A lexical declaration is still parsed (and reported) where no expression statement can start
+    if (false) let a2 = 1;
+               ~~~~~~~~~~~
+!!! error TS1156: 'let' declarations can only be declared inside a block.
+    if (false) let
+               ~~~
+    [b2] = [1];
+    ~~~~~~~~~~~
+!!! error TS1156: 'let' declarations can only be declared inside a block.
+    
+    // In a statement list, 'let' followed by a line break still starts a declaration
+    {
+        let
+        z2 = 1;
     }
     

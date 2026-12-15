@@ -6121,10 +6121,6 @@
         "category": "Message",
         "code": 6604
     },
-    "Ensure 'use strict' is always emitted.": {
-        "category": "Message",
-        "code": 6605
-    },
     "Have recompiles in projects that use 'incremental' and 'watch' mode assume that changes within a file will only affect files directly depending on it.": {
         "category": "Message",
         "code": 6606
@@ -6136,6 +6132,10 @@
     "No longer supported. In early versions, manually set the text encoding for reading files.": {
         "category": "Message",
         "code": 6608
+    },
+    "No longer supported. In early versions, parsed every file in strict mode and emitted 'use strict'. Strict mode now follows the file kind and the module goal.": {
+        "category": "Message",
+        "code": 6933
     },
     "Enable error reporting in type-checked JavaScript files.": {
         "category": "Message",
