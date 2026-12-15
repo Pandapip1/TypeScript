@@ -35463,11 +35463,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
             return true;
         }
 
-        // A #private property access in an optional chain is an error dealt with by the parser.
-        // The checker does not check for it, so we need to do our own check here.
+        // A #private property is accessible anywhere in the body of its class, also in an optional chain.
         if (property.valueDeclaration && isPrivateIdentifierClassElementDeclaration(property.valueDeclaration)) {
             const declClass = getContainingClass(property.valueDeclaration);
-            return !isOptionalChain(node) && !!findAncestor(node, parent => parent === declClass);
+            return !!findAncestor(node, parent => parent === declClass);
         }
 
         return checkPropertyAccessibilityAtLocation(node, isSuper, isWrite, containingType, property);
