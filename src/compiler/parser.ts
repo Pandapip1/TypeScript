@@ -2752,7 +2752,13 @@ namespace Parser {
     }
 
     function parseContextualModifier(t: SyntaxKind): boolean {
-        return token() === t && tryParse(nextTokenCanFollowModifier);
+        return token() === t && !isEscapedContextualKeyword() && tryParse(nextTokenCanFollowModifier);
+    }
+
+    // A contextual keyword written with an escape sequence is only an identifier name, never the keyword,
+    // e.g. 'g\u0065t' is the name of a field, not the start of a get accessor.
+    function isEscapedContextualKeyword(): boolean {
+        return token() > SyntaxKind.LastReservedWord && (scanner.hasUnicodeEscape() || scanner.hasExtendedUnicodeEscape());
     }
 
     function nextTokenIsOnSameLineAndCanFollowModifier() {
@@ -2805,7 +2811,7 @@ namespace Parser {
     }
 
     function parseAnyContextualModifier(): boolean {
-        return isModifierKind(token()) && tryParse(nextTokenCanFollowModifier);
+        return isModifierKind(token()) && !isEscapedContextualKeyword() && tryParse(nextTokenCanFollowModifier);
     }
 
     function canFollowModifier(): boolean {
