@@ -15,7 +15,9 @@ import {
     BinaryExpression,
     BindingElement,
     Bundle,
+    CallChain,
     CallExpression,
+    cast,
     chainBundle,
     ClassDeclaration,
     ClassElement,
@@ -34,6 +36,7 @@ import {
     createAccessorPropertySetRedirector,
     createMemberAccessForPropertyName,
     Debug,
+    ElementAccessChain,
     ElementAccessExpression,
     EmitFlags,
     EmitHint,
@@ -97,6 +100,7 @@ import {
     isComputedPropertyName,
     isConstructorDeclaration,
     isDestructuringAssignment,
+    isElementAccessChain,
     isElementAccessExpression,
     isExportOrDefaultModifier,
     isExpression,
@@ -120,6 +124,7 @@ import {
     isObjectLiteralElementLike,
     isObjectLiteralExpression,
     isOmittedExpression,
+    isOptionalChain,
     isParameter,
     isParameterPropertyDeclaration,
     isParenthesizedExpression,
@@ -127,6 +132,7 @@ import {
     isPrivateIdentifier,
     isPrivateIdentifierClassElementDeclaration,
     isPrivateIdentifierPropertyAccessExpression,
+    isPropertyAccessChain,
     isPropertyAccessExpression,
     isPropertyAssignment,
     isPropertyDeclaration,
@@ -177,6 +183,7 @@ import {
     PrivateIdentifierMethodDeclaration,
     PrivateIdentifierPropertyAccessExpression,
     PrivateIdentifierPropertyDeclaration,
+    PropertyAccessChain,
     PropertyAccessExpression,
     PropertyAssignment,
     PropertyDeclaration,
@@ -1145,7 +1152,91 @@ export function transformClassFields(context: TransformationContext): (x: Source
         }
     }
 
+    /**
+     * Whether the optional chain that ends at `node` accesses a private name that this transform lowers, as in
+     * `a?.#b`, `a?.b.#c` or `a?.#b()`.
+     */
+    function isOptionalChainWithLoweredPrivateIdentifier(node: PropertyAccessExpression | ElementAccessExpression | CallExpression): node is PropertyAccessChain | ElementAccessChain | CallChain {
+        if (!isOptionalChain(node)) {
+            return false;
+        }
+        let link: PropertyAccessChain | ElementAccessChain | CallChain = node;
+        while (true) {
+            if (isPrivateIdentifierPropertyAccessExpression(link) && accessPrivateIdentifier(link.name)) {
+                return true;
+            }
+            if (link.questionDotToken) {
+                return false;
+            }
+            link = cast(skipPartiallyEmittedExpressions(link.expression), isAccessOrCallChain);
+        }
+    }
+
+    function isAccessOrCallChain(node: Node): node is PropertyAccessChain | ElementAccessChain | CallChain {
+        return isPropertyAccessChain(node) || isElementAccessChain(node) || isCallChain(node);
+    }
+
+    /**
+     * Lowers an optional chain that accesses a lowered private name. The chain is rewritten as the ES2020 transform
+     * would, `a?.b.#c()` to `a === null || a === void 0 ? void 0 : a.b.#c()`, and the access after the check is then
+     * visited as an ordinary member access, so the private name is lowered with its receiver and `this` binding.
+     */
+    function visitOptionalChainWithPrivateIdentifier(node: PropertyAccessChain | ElementAccessChain | CallChain): Expression {
+        const links = [node];
+        while (!links[0].questionDotToken) {
+            links.unshift(cast(skipPartiallyEmittedExpressions(links[0].expression), isAccessOrCallChain));
+        }
+        let thisArg: Expression | undefined;
+        let left: Expression;
+        if (isCallChain(links[0])) {
+            const binding = factory.createCallBinding(links[0].expression, hoistVariableDeclaration, languageVersion);
+            thisArg = binding.thisArg;
+            left = visitNode(binding.target, visitor, isExpression);
+        }
+        else {
+            left = visitNode(links[0].expression, visitor, isExpression);
+        }
+        let receiver = left;
+        if (!isSimpleCopiableExpression(left)) {
+            receiver = factory.createTempVariable(hoistVariableDeclaration);
+            left = factory.createAssignment(receiver, left);
+        }
+        let access: Expression = receiver;
+        for (const link of links) {
+            switch (link.kind) {
+                case SyntaxKind.PropertyAccessExpression:
+                    access = factory.createPropertyAccessExpression(access, link.name);
+                    break;
+                case SyntaxKind.ElementAccessExpression:
+                    access = factory.createElementAccessExpression(access, link.argumentExpression);
+                    break;
+                case SyntaxKind.CallExpression:
+                    access = link === links[0] && thisArg
+                        ? factory.createFunctionCallCall(access, thisArg, link.arguments)
+                        : factory.createCallExpression(access, /*typeArguments*/ undefined, link.arguments);
+                    break;
+            }
+            setOriginalNode(access, link);
+        }
+        return setTextRange(
+            factory.createConditionalExpression(
+                factory.createLogicalOr(
+                    factory.createStrictEquality(left, factory.createNull()),
+                    factory.createStrictEquality(receiver, factory.createVoidZero()),
+                ),
+                /*questionToken*/ undefined,
+                factory.createVoidZero(),
+                /*colonToken*/ undefined,
+                visitNode(access, visitor, isExpression),
+            ),
+            node,
+        );
+    }
+
     function visitPropertyAccessExpression(node: PropertyAccessExpression) {
+        if (isOptionalChainWithLoweredPrivateIdentifier(node)) {
+            return visitOptionalChainWithPrivateIdentifier(node);
+        }
         if (isPrivateIdentifier(node.name)) {
             const privateIdentifierInfo = accessPrivateIdentifier(node.name);
             if (privateIdentifierInfo) {
@@ -1186,6 +1277,9 @@ export function transformClassFields(context: TransformationContext): (x: Source
     }
 
     function visitElementAccessExpression(node: ElementAccessExpression) {
+        if (isOptionalChainWithLoweredPrivateIdentifier(node)) {
+            return visitOptionalChainWithPrivateIdentifier(node);
+        }
         if (
             shouldTransformSuperInStaticInitializers &&
             currentClassElement &&
@@ -1336,6 +1430,9 @@ export function transformClassFields(context: TransformationContext): (x: Source
     }
 
     function visitCallExpression(node: CallExpression) {
+        if (isOptionalChainWithLoweredPrivateIdentifier(node)) {
+            return visitOptionalChainWithPrivateIdentifier(node);
+        }
         if (
             isPrivateIdentifierPropertyAccessExpression(node.expression) &&
             accessPrivateIdentifier(node.expression.name)
