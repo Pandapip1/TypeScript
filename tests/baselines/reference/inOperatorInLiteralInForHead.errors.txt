@@ -1,0 +1,20 @@
+inOperatorInLiteralInForHead.js(13,10): error TS1189: The variable declaration of a 'for...in' statement cannot have an initializer.
+
+
+==== inOperatorInLiteralInForHead.js (1 errors) ====
+    var x, b = {}, c = {};
+    
+    for (var a = [b in c]; false;);
+    for (var a = [, ...[b in c]]; false;);
+    for (var a = { ...(b in c ? {} : {}) }; false;);
+    for (var a = { ...b in c }; false;);
+    
+    for ([ x = 'x' in {} ] of [[]]);
+    for ({ x = 'x' in {} } of [{}]);
+    for ([ x = 'x' in {} ] in {});
+    
+    // Outside of a literal 'in' still ends a for-in head
+    for (var a = b in c);
+             ~
+!!! error TS1189: The variable declaration of a 'for...in' statement cannot have an initializer.
+    
