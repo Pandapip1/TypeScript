@@ -45,4 +45,36 @@ describe("unittests:: sourceFileGoal", () => {
         const updated = ts.updateSourceFile(file, "export {};", { span: { start: 0, length: 6 }, newLength: 10 });
         assert.strictEqual(updated.goal, "script");
     });
+
+    describe("top-level return", () => {
+        function topLevelReturnErrors(fileName: string, goal: ts.SourceFileGoal | undefined) {
+            const text = "return;";
+            const host: ts.CompilerHost = {
+                getSourceFile: (name, languageVersionOrOptions) => name === fileName ? ts.createSourceFile(name, text, typeof languageVersionOrOptions === "object" ? { ...languageVersionOrOptions, goal } : { languageVersion: languageVersionOrOptions, goal }) : undefined,
+                getDefaultLibFileName: () => "/lib.d.ts",
+                writeFile: ts.noop,
+                getCurrentDirectory: () => "/",
+                getCanonicalFileName: name => name,
+                useCaseSensitiveFileNames: () => true,
+                getNewLine: () => "\n",
+                fileExists: name => name === fileName,
+                readFile: name => name === fileName ? text : undefined,
+            };
+            const program = ts.createProgram({ rootNames: [fileName], options: { noLib: true, allowJs: true, checkJs: true, noEmit: true }, host });
+            return program.getSemanticDiagnostics(program.getSourceFile(fileName)).map(d => d.code);
+        }
+
+        it("is allowed with the CommonJS goal", () => {
+            assert.deepEqual(topLevelReturnErrors("/a.cjs", /*goal*/ undefined), []);
+            assert.deepEqual(topLevelReturnErrors("/a.js", "commonjs"), []);
+        });
+
+        it("is an error with the Module goal", () => {
+            assert.deepEqual(topLevelReturnErrors("/a.mjs", /*goal*/ undefined), [ts.Diagnostics.A_return_statement_can_only_be_used_within_a_function_body.code]);
+        });
+
+        it("is an error with the Script goal", () => {
+            assert.deepEqual(topLevelReturnErrors("/a.js", "script"), [ts.Diagnostics.A_return_statement_can_only_be_used_within_a_function_body.code]);
+        });
+    });
 });

@@ -46536,7 +46536,10 @@ export function createTypeChecker(host: TypeCheckerHost): TypeChecker {
         }
 
         if (!container) {
-            grammarErrorOnFirstToken(node, Diagnostics.A_return_statement_can_only_be_used_within_a_function_body);
+            // A CommonJS module is the body of Node's module wrapper function, so it may return at its top level.
+            if (getSourceFileOfNode(node).goal !== "commonjs") {
+                grammarErrorOnFirstToken(node, Diagnostics.A_return_statement_can_only_be_used_within_a_function_body);
+            }
             return;
         }
 

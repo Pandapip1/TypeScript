@@ -1,0 +1,36 @@
+/esm/module.js(1,1): error TS1108: A 'return' statement can only be used within a function body.
+/module.mjs(1,1): error TS1108: A 'return' statement can only be used within a function body.
+/notype/module.js(2,1): error TS1108: A 'return' statement can only be used within a function body.
+
+
+==== /commonjs.cjs (0 errors) ====
+    return;
+    
+==== /cjs/package.json (0 errors) ====
+    { "type": "commonjs" }
+    
+==== /cjs/commonjs.js (0 errors) ====
+    return;
+    
+==== /notype/commonjs.js (0 errors) ====
+    return;
+    
+==== /module.mjs (1 errors) ====
+    return;
+    ~~~~~~
+!!! error TS1108: A 'return' statement can only be used within a function body.
+    
+==== /esm/package.json (0 errors) ====
+    { "type": "module" }
+    
+==== /esm/module.js (1 errors) ====
+    return;
+    ~~~~~~
+!!! error TS1108: A 'return' statement can only be used within a function body.
+    
+==== /notype/module.js (1 errors) ====
+    export {};
+    return;
+    ~~~~~~
+!!! error TS1108: A 'return' statement can only be used within a function body.
+    
