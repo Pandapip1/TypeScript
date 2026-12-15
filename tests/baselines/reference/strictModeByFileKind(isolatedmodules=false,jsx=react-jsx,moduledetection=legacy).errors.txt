@@ -1,0 +1,128 @@
+error TS5056: Cannot write file 'out/module.mjs' because it would be overwritten by multiple input files.
+/commonjs.cts(2,1): error TS1101: 'with' statements are not allowed in strict mode.
+/commonjs.cts(2,1): error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+/commonjs.cts(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/component.tsx(2,1): error TS1101: 'with' statements are not allowed in strict mode.
+/component.tsx(2,1): error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+/component.tsx(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/component.tsx(4,9): error TS2875: This JSX tag requires the module path 'react/jsx-runtime' to exist, but none could be found. Make sure you have types for the appropriate package installed.
+/directive.cjs(3,1): error TS1101: 'with' statements are not allowed in strict mode.
+/directive.cjs(4,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/module.mjs(2,1): error TS1101: 'with' statements are not allowed in strict mode.
+/module.mjs(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/module.mts(2,1): error TS1101: 'with' statements are not allowed in strict mode.
+/module.mts(2,1): error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+/module.mts(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/script.cjs(6,9): error TS1101: 'with' statements are not allowed in strict mode.
+/script.cjs(7,16): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/script.cjs(12,5): error TS1101: 'with' statements are not allowed in strict mode.
+/script.cjs(13,12): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/script.ts(2,1): error TS1101: 'with' statements are not allowed in strict mode.
+/script.ts(2,1): error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+/script.ts(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+
+
+!!! error TS5056: Cannot write file 'out/module.mjs' because it would be overwritten by multiple input files.
+==== /script.cjs (4 errors) ====
+    var o = {};
+    with (o) {}
+    var n = 010;
+    class C {
+        m() {
+            with (o) {}
+            ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+            return 010;
+                   ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+        }
+    }
+    function f() {
+        "use strict";
+        with (o) {}
+        ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+        return 010;
+               ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    }
+    
+==== /directive.cjs (2 errors) ====
+    "use strict";
+    var o = {};
+    with (o) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    var n = 010;
+            ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    
+==== /module.mjs (2 errors) ====
+    var o = {};
+    with (o) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    var n = 010;
+            ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    
+==== /script.ts (3 errors) ====
+    var o = {};
+    with (o) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    ~~~~~~~~
+!!! error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+    var n = 010;
+            ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    
+==== /module.mts (3 errors) ====
+    var o = {};
+    with (o) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    ~~~~~~~~
+!!! error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+    var n = 010;
+            ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    
+==== /commonjs.cts (3 errors) ====
+    var o = {};
+    with (o) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    ~~~~~~~~
+!!! error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+    var n = 010;
+            ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    
+==== /component.tsx (4 errors) ====
+    var o = {};
+    with (o) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    ~~~~~~~~
+!!! error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
+    var n = 010;
+            ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    var e = <div />;
+            ~~~~~~~
+!!! error TS2875: This JSX tag requires the module path 'react/jsx-runtime' to exist, but none could be found. Make sure you have types for the appropriate package installed.
+    
+==== /node_modules/react/package.json (0 errors) ====
+    { "name": "react", "version": "1.0.0", "exports": { "./jsx-runtime": { "types": "./jsx-runtime.d.ts", "default": "./jsx-runtime.js" } } }
+    
+==== /node_modules/react/jsx-runtime.d.ts (0 errors) ====
+    export namespace JSX {
+        interface IntrinsicElements {
+            [name: string]: any;
+        }
+    }
+    export declare function jsx(...args: any[]): any;
+    export declare function jsxs(...args: any[]): any;
+    export declare const Fragment: any;
+    
