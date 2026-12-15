@@ -327,7 +327,14 @@ export function createDocumentRegistryInternal(useCaseSensitiveFileNames?: boole
             // We have an entry for this file.  However, it may be for a different version of
             // the script snapshot.  If so, update it appropriately.  Otherwise, we can just
             // return it as is.
-            if (entry.sourceFile.version !== version) {
+            if (entry.sourceFile.packageJsonType !== sourceFileOptions.packageJsonType) {
+                // The goal of the file depends on its package.json type, so a changed type needs a new source file.
+                entry.sourceFile = createLanguageServiceSourceFile(fileName, scriptSnapshot, sourceFileOptions, version, /*setNodeParents*/ false, scriptKind);
+                if (externalCache) {
+                    externalCache.setDocument(keyWithMode, path, entry.sourceFile);
+                }
+            }
+            else if (entry.sourceFile.version !== version) {
                 entry.sourceFile = updateLanguageServiceSourceFile(entry.sourceFile, scriptSnapshot, version, scriptSnapshot.getChangeRange(entry.sourceFile.scriptSnapshot));
                 if (externalCache) {
                     externalCache.setDocument(keyWithMode, path, entry.sourceFile);

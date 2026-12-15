@@ -22,6 +22,65 @@ var o = {};
 with (o) {}
 var n = 010;
 
+//// [package.json]
+{ "type": "commonjs" }
+
+//// [sloppy.js]
+var o = {};
+with (o) {}
+var n = 010;
+class D {
+    m() {
+        with (o) {}
+        return 010;
+    }
+}
+function g() {
+    "use strict";
+    with (o) {}
+    return 010;
+}
+
+//// [directive.js]
+"use strict";
+var o = {};
+with (o) {}
+var n = 010;
+
+//// [component.jsx]
+var o = {};
+with (o) {}
+var n = 010;
+var e = <div />;
+
+//// [package.json]
+{ "type": "module" }
+
+//// [module.js]
+var o = {};
+with (o) {}
+var n = 010;
+
+//// [sloppy.js]
+var o = {};
+with (o) {}
+var n = 010;
+
+//// [export.js]
+export var o = {};
+with (o) {}
+var n = 010;
+
+//// [await.js]
+var o = await {};
+with (o) {}
+var n = 010;
+
+//// [wrapper.js]
+const exports = {};
+with (exports) {}
+var n = 010;
+
 //// [module.mjs]
 var o = {};
 with (o) {}
@@ -83,6 +142,57 @@ function f() {
 Object.defineProperty(exports, "__esModule", { value: true });
 var o = {};
 with (o) { }
+var n = 8;
+//// [sloppy.js]
+var o = {};
+with (o) { }
+var n = 8;
+class D {
+    m() {
+        with (o) { }
+        return 8;
+    }
+}
+function g() {
+    "use strict";
+    with (o) { }
+    return 8;
+}
+//// [directive.js]
+"use strict";
+var o = {};
+with (o) { }
+var n = 8;
+//// [component.jsx]
+var o = {};
+with (o) { }
+var n = 8;
+var e = <div />;
+//// [module.js]
+var o = {};
+with (o) { }
+var n = 8;
+export {};
+//// [sloppy.js]
+var o = {};
+with (o) { }
+var n = 8;
+//// [export.js]
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.o = void 0;
+exports.o = {};
+with (exports.o) { }
+var n = 8;
+//// [await.js]
+"use strict";
+var o = await {};
+with (o) { }
+var n = 8;
+//// [wrapper.js]
+"use strict";
+const exports = {};
+with (exports) { }
 var n = 8;
 //// [script.js]
 "use strict";

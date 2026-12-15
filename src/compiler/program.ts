@@ -52,6 +52,7 @@ import {
     CustomTransformers,
     Debug,
     DeclarationWithTypeParameterChildren,
+    deduplicate,
     Diagnostic,
     DiagnosticArguments,
     DiagnosticCategory,
@@ -71,6 +72,7 @@ import {
     EmitResult,
     emptyArray,
     ensureTrailingDirectorySeparator,
+    equateStringsCaseSensitive,
     exclusivelyPrefixedNodeCoreModules,
     ExportAssignment,
     ExportDeclaration,
@@ -1357,14 +1359,37 @@ export function getImpliedNodeFormatForFileWorker(
         undefined; // other extensions, like `json` or `tsbuildinfo`, are set as `undefined` here but they should never be fed through the transformer pipeline
 
     function lookupFromPackageJson(): Partial<CreateSourceFileOptions> {
-        const state = getTemporaryModuleResolutionState(packageJsonInfoCache, host, options);
-        const packageJsonLocations: string[] = [];
-        state.failedLookupLocations = packageJsonLocations;
-        state.affectingLocations = packageJsonLocations;
-        const packageJsonScope = getPackageScopeForPath(getDirectoryPath(fileName), state);
+        const { packageJsonLocations, packageJsonScope } = getPackageJsonScopeForFile(fileName, packageJsonInfoCache, host, options);
         const impliedNodeFormat = packageJsonScope?.contents.packageJsonContent.type === "module" ? ModuleKind.ESNext : ModuleKind.CommonJS;
         return { impliedNodeFormat, packageJsonLocations, packageJsonScope };
     }
+}
+
+function getPackageJsonScopeForFile(fileName: string, packageJsonInfoCache: PackageJsonInfoCache | undefined, host: ModuleResolutionHost, options: CompilerOptions) {
+    const state = getTemporaryModuleResolutionState(packageJsonInfoCache, host, options);
+    const packageJsonLocations: string[] = [];
+    state.failedLookupLocations = packageJsonLocations;
+    state.affectingLocations = packageJsonLocations;
+    const packageJsonScope = getPackageScopeForPath(getDirectoryPath(fileName), state);
+    return { packageJsonLocations, packageJsonScope };
+}
+
+/**
+ * The `type` of the nearest `package.json` of a `.js`, `.jsx`, `.ts` or `.tsx` file, which decides its goal whatever
+ * the compiler options are, with the `package.json` files looked up for it.
+ */
+function getPackageJsonTypeForFile(
+    fileName: string,
+    packageJsonInfoCache: PackageJsonInfoCache | undefined,
+    host: ModuleResolutionHost,
+    options: CompilerOptions,
+): { packageJsonType: string | undefined; packageJsonLocations: readonly string[]; } | undefined {
+    if (isDeclarationFileName(fileName) || !fileExtensionIsOneOf(fileName, [Extension.Ts, Extension.Tsx, Extension.Js, Extension.Jsx])) {
+        return undefined;
+    }
+    const { packageJsonLocations, packageJsonScope } = getPackageJsonScopeForFile(fileName, packageJsonInfoCache, host, options);
+    const type = packageJsonScope?.contents.packageJsonContent.type;
+    return { packageJsonType: typeof type === "string" ? type : undefined, packageJsonLocations };
 }
 
 const plainJSErrors = new Set<number>([
@@ -1840,7 +1865,7 @@ export function createProgram(_rootNamesOrOptions: readonly string[] | CreatePro
         for (const oldSourceFile of oldSourceFiles) {
             const newFile = getSourceFileByPath(oldSourceFile.resolvedPath);
             if (
-                shouldCreateNewSourceFile || !newFile || newFile.impliedNodeFormat !== oldSourceFile.impliedNodeFormat ||
+                shouldCreateNewSourceFile || !newFile || newFile.impliedNodeFormat !== oldSourceFile.impliedNodeFormat || newFile.packageJsonType !== oldSourceFile.packageJsonType ||
                 // old file wasn't redirect but new file is
                 (oldSourceFile.resolvedPath === oldSourceFile.path && newFile.resolvedPath !== oldSourceFile.path)
             ) {
@@ -3538,12 +3563,20 @@ export function createProgram(_rootNamesOrOptions: readonly string[] | CreatePro
         // It's a _little odd_ that we can't set `impliedNodeFormat` until the program step - but it's the first and only time we have a resolution cache
         // and a freshly made source file node on hand at the same time, and we need both to set the field. Persisting the resolution cache all the way
         // to the check and emit steps would be bad - so we much prefer detecting and storing the format information on the source file node upfront.
-        const result = getImpliedNodeFormatForFileWorker(getNormalizedAbsolutePath(fileName, currentDirectory), moduleResolutionCache?.getPackageJsonInfoCache(), host, options);
+        const normalizedFileName = getNormalizedAbsolutePath(fileName, currentDirectory);
+        const packageJsonInfoCache = moduleResolutionCache?.getPackageJsonInfoCache();
+        const result = getImpliedNodeFormatForFileWorker(normalizedFileName, packageJsonInfoCache, host, options);
         const languageVersion = getEmitScriptTarget(options);
         const setExternalModuleIndicator = getSetExternalModuleIndicator(options);
-        return typeof result === "object" ?
+        const sourceFileOptions: CreateSourceFileOptions = typeof result === "object" ?
             { ...result, languageVersion, setExternalModuleIndicator, jsDocParsingMode: host.jsDocParsingMode } :
             { languageVersion, impliedNodeFormat: result, setExternalModuleIndicator, jsDocParsingMode: host.jsDocParsingMode };
+        const goalPackageJson = getPackageJsonTypeForFile(normalizedFileName, packageJsonInfoCache, host, options);
+        if (goalPackageJson) {
+            sourceFileOptions.packageJsonType = goalPackageJson.packageJsonType;
+            sourceFileOptions.packageJsonLocations = deduplicate([...sourceFileOptions.packageJsonLocations ?? emptyArray, ...goalPackageJson.packageJsonLocations], equateStringsCaseSensitive);
+        }
+        return sourceFileOptions;
     }
 
     function findSourceFileWorker(fileName: string, isDefaultLib: boolean, reason: FileIncludeReason, packageId: PackageId | undefined): SourceFile | undefined {

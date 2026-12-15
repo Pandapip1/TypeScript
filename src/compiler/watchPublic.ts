@@ -764,7 +764,11 @@ export function createWatchProgram<T extends BuilderProgram>(host: WatchCompiler
 
         // Create new source file if requested or the versions dont match
         const impliedNodeFormat = typeof languageVersionOrOptions === "object" ? languageVersionOrOptions.impliedNodeFormat : undefined;
-        if (hostSourceFile === undefined || shouldCreateNewSourceFile || isFilePresenceUnknownOnHost(hostSourceFile) || hostSourceFile.sourceFile.impliedNodeFormat !== impliedNodeFormat) {
+        const packageJsonType = typeof languageVersionOrOptions === "object" ? languageVersionOrOptions.packageJsonType : undefined;
+        if (
+            hostSourceFile === undefined || shouldCreateNewSourceFile || isFilePresenceUnknownOnHost(hostSourceFile) ||
+            hostSourceFile.sourceFile.impliedNodeFormat !== impliedNodeFormat || hostSourceFile.sourceFile.packageJsonType !== packageJsonType
+        ) {
             const sourceFile = getNewSourceFile(fileName, languageVersionOrOptions, onError);
             if (hostSourceFile) {
                 if (sourceFile) {

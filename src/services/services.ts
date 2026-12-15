@@ -300,6 +300,7 @@ import {
     some,
     SortedArray,
     SourceFile,
+    SourceFileGoal,
     SourceFileLike,
     SourceMapSource,
     startsWith,
@@ -1096,6 +1097,7 @@ class SourceFileObject extends NodeObject<SyntaxKind.SourceFile> implements Sour
     public symbolCount!: number;
     public version!: string;
     public scriptKind!: ScriptKind;
+    public goal!: SourceFileGoal;
     public languageVersion!: ScriptTarget;
     public languageVariant!: LanguageVariant;
     public identifiers!: Map<string, string>;

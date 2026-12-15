@@ -1,4 +1,10 @@
 error TS5056: Cannot write file 'out/module.mjs' because it would be overwritten by multiple input files.
+/cjs/directive.js(3,1): error TS1101: 'with' statements are not allowed in strict mode.
+/cjs/directive.js(4,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/cjs/sloppy.js(6,9): error TS1101: 'with' statements are not allowed in strict mode.
+/cjs/sloppy.js(7,16): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/cjs/sloppy.js(12,5): error TS1101: 'with' statements are not allowed in strict mode.
+/cjs/sloppy.js(13,12): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
 /commonjs.cts(2,1): error TS1101: 'with' statements are not allowed in strict mode.
 /commonjs.cts(2,1): error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
 /commonjs.cts(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
@@ -8,11 +14,19 @@ error TS5056: Cannot write file 'out/module.mjs' because it would be overwritten
 /component.tsx(4,9): error TS2875: This JSX tag requires the module path 'react/jsx-runtime' to exist, but none could be found. Make sure you have types for the appropriate package installed.
 /directive.cjs(3,1): error TS1101: 'with' statements are not allowed in strict mode.
 /directive.cjs(4,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/esm/module.js(2,1): error TS1101: 'with' statements are not allowed in strict mode.
+/esm/module.js(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
 /module.mjs(2,1): error TS1101: 'with' statements are not allowed in strict mode.
 /module.mjs(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
 /module.mts(2,1): error TS1101: 'with' statements are not allowed in strict mode.
 /module.mts(2,1): error TS2410: The 'with' statement is not supported. All symbols in a 'with' block will have type 'any'.
 /module.mts(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/notype/await.js(2,1): error TS1101: 'with' statements are not allowed in strict mode.
+/notype/await.js(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/notype/export.js(2,1): error TS1101: 'with' statements are not allowed in strict mode.
+/notype/export.js(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+/notype/wrapper.js(2,1): error TS1101: 'with' statements are not allowed in strict mode.
+/notype/wrapper.js(3,9): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
 /script.cjs(6,9): error TS1101: 'with' statements are not allowed in strict mode.
 /script.cjs(7,16): error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
 /script.cjs(12,5): error TS1101: 'with' statements are not allowed in strict mode.
@@ -51,6 +65,93 @@ error TS5056: Cannot write file 'out/module.mjs' because it would be overwritten
     "use strict";
     var o = {};
     with (o) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    var n = 010;
+            ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    
+==== /cjs/package.json (0 errors) ====
+    { "type": "commonjs" }
+    
+==== /cjs/sloppy.js (4 errors) ====
+    var o = {};
+    with (o) {}
+    var n = 010;
+    class D {
+        m() {
+            with (o) {}
+            ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+            return 010;
+                   ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+        }
+    }
+    function g() {
+        "use strict";
+        with (o) {}
+        ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+        return 010;
+               ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    }
+    
+==== /cjs/directive.js (2 errors) ====
+    "use strict";
+    var o = {};
+    with (o) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    var n = 010;
+            ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    
+==== /cjs/component.jsx (0 errors) ====
+    var o = {};
+    with (o) {}
+    var n = 010;
+    var e = <div />;
+    
+==== /esm/package.json (0 errors) ====
+    { "type": "module" }
+    
+==== /esm/module.js (2 errors) ====
+    var o = {};
+    with (o) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    var n = 010;
+            ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    
+==== /notype/sloppy.js (0 errors) ====
+    var o = {};
+    with (o) {}
+    var n = 010;
+    
+==== /notype/export.js (2 errors) ====
+    export var o = {};
+    with (o) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    var n = 010;
+            ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    
+==== /notype/await.js (2 errors) ====
+    var o = await {};
+    with (o) {}
+    ~~~~
+!!! error TS1101: 'with' statements are not allowed in strict mode.
+    var n = 010;
+            ~~~
+!!! error TS1121: Octal literals are not allowed. Use the syntax '0o10'.
+    
+==== /notype/wrapper.js (2 errors) ====
+    const exports = {};
+    with (exports) {}
     ~~~~
 !!! error TS1101: 'with' statements are not allowed in strict mode.
     var n = 010;

@@ -102,6 +102,7 @@ import {
     getAnyExtensionFromPath,
     getBaseFileName,
     getBinaryOperatorPrecedence,
+    getDeclaredSourceFileGoal,
     getFullWidth,
     getJSDocCommentRanges,
     getLanguageVariant,
@@ -112,6 +113,7 @@ import {
     HasJSDoc,
     hasJSDocNodes,
     HasModifiers,
+    hasModuleSyntax,
     HeritageClause,
     Identifier,
     identity,
@@ -337,6 +339,7 @@ import {
     skipTrivia,
     some,
     SourceFile,
+    SourceFileGoal,
     SpreadAssignment,
     SpreadElement,
     startsWith,
@@ -1333,6 +1336,17 @@ export interface CreateSourceFileOptions {
     setExternalModuleIndicator?: (file: SourceFile) => void;
     /** @internal */ packageJsonLocations?: readonly string[];
     /** @internal */ packageJsonScope?: PackageJsonInfo;
+    /**
+     * The `type` field of the nearest `package.json`, which decides the goal of a `.js`, `.jsx`, `.ts` or `.tsx` file.
+     *
+     * @internal
+     */
+    packageJsonType?: string;
+    /**
+     * The goal the host has decided for this file. When set, it is used instead of the goal computed from the file's
+     * extension, the nearest `package.json` and the file's syntax.
+     */
+    goal?: SourceFileGoal;
     jsDocParsingMode?: JSDocParsingMode;
 }
 
@@ -1349,15 +1363,23 @@ export function createSourceFile(fileName: string, sourceText: string, languageV
         languageVersion,
         setExternalModuleIndicator: overrideSetExternalModuleIndicator,
         impliedNodeFormat: format,
+        packageJsonType,
+        goal,
         jsDocParsingMode,
     } = typeof languageVersionOrOptions === "object" ? languageVersionOrOptions : ({ languageVersion: languageVersionOrOptions } as CreateSourceFileOptions);
     if (languageVersion === ScriptTarget.JSON) {
         result = Parser.parseSourceFile(fileName, sourceText, languageVersion, /*syntaxCursor*/ undefined, setParentNodes, ScriptKind.JSON, noop, jsDocParsingMode);
     }
     else {
-        const setIndicator = format === undefined ? overrideSetExternalModuleIndicator : (file: SourceFile) => {
-            file.impliedNodeFormat = format;
-            return (overrideSetExternalModuleIndicator || setExternalModuleIndicator)(file);
+        const setIndicator = (file: SourceFile) => {
+            if (format !== undefined) {
+                file.impliedNodeFormat = format;
+            }
+            (overrideSetExternalModuleIndicator || setExternalModuleIndicator)(file);
+            file.packageJsonType = packageJsonType;
+            const declaredGoal = goal ?? getDeclaredSourceFileGoal(file, packageJsonType);
+            file.goal = declaredGoal ?? (hasModuleSyntax(file) ? "module" : "commonjs");
+            file.goalIsDetected = declaredGoal === undefined;
         };
         result = Parser.parseSourceFile(fileName, sourceText, languageVersion, /*syntaxCursor*/ undefined, setParentNodes, scriptKind, setIndicator, jsDocParsingMode);
     }
@@ -1990,11 +2012,26 @@ namespace Parser {
         setTextRangePosWidth(sourceFile, 0, sourceText.length);
         setFields(sourceFile);
 
-        // If we parsed this as an external module, it may contain top-level await
-        if (!isDeclarationFile && isExternalModule(sourceFile) && sourceFile.transformFlags & TransformFlags.ContainsPossibleTopLevelAwait) {
-            const oldSourceFile = sourceFile;
-            sourceFile = reparseTopLevelAwait(sourceFile);
-            if (oldSourceFile !== sourceFile) setFields(sourceFile);
+        if (!isDeclarationFile && sourceFile.transformFlags & TransformFlags.ContainsPossibleTopLevelAwait) {
+            // If we parsed this as an external module or a file with the Module goal, it may contain top-level await
+            if (isExternalModule(sourceFile) || sourceFile.goal === "module") {
+                const oldSourceFile = sourceFile;
+                sourceFile = reparseTopLevelAwait(sourceFile);
+                if (oldSourceFile !== sourceFile) setFields(sourceFile);
+            }
+            // Node detects a file whose goal is not declared as a module when it fails to parse without top-level await
+            // and parses with it
+            else if (sourceFile.goalIsDetected && parseDiagnostics.length) {
+                const savedParseDiagnostics = parseDiagnostics;
+                const reparsedSourceFile = reparseTopLevelAwait(sourceFile);
+                if (reparsedSourceFile !== sourceFile && !parseDiagnostics.length) {
+                    sourceFile = reparsedSourceFile;
+                    setFields(sourceFile);
+                }
+                else {
+                    parseDiagnostics = savedParseDiagnostics;
+                }
+            }
         }
 
         return sourceFile;

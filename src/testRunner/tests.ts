@@ -67,6 +67,7 @@ export * from "./unittests/services/textChanges.js";
 export * from "./unittests/services/transpile.js";
 export * from "./unittests/services/utilities.js";
 export * from "./unittests/skipJSDocParsing.js";
+export * from "./unittests/sourceFileGoal.js";
 export * from "./unittests/sys/symlinkWatching.js";
 export * from "./unittests/transform.js";
 export * from "./unittests/tsbuild/amdModulesWithOut.js";

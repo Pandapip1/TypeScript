@@ -4320,6 +4320,12 @@ export interface RedirectInfo {
 
 export type ResolutionMode = ModuleKind.ESNext | ModuleKind.CommonJS | undefined;
 
+/**
+ * The goal a source file is parsed and run with: an ECMAScript Script, an ECMAScript Module, or a CommonJS module,
+ * which is a Script that Node runs inside its module wrapper function.
+ */
+export type SourceFileGoal = "script" | "module" | "commonjs";
+
 // Source files are declarations when they are external modules.
 export interface SourceFile extends Declaration, LocalsContainer {
     readonly kind: SyntaxKind.SourceFile;
@@ -4392,6 +4398,25 @@ export interface SourceFile extends Declaration, LocalsContainer {
     impliedNodeFormat?: ResolutionMode;
     /** @internal */ packageJsonLocations?: readonly string[];
     /** @internal */ packageJsonScope?: PackageJsonInfo;
+    /**
+     * The goal of the file. It is the goal the host passed to `createSourceFile`, if any. Otherwise `.mjs` and `.mts`
+     * files are modules, `.cjs` and `.cts` files are CommonJS, and other files follow the `type` of the nearest
+     * `package.json`, or, without one, are modules if they contain module syntax and CommonJS if they do not.
+     */
+    goal: SourceFileGoal;
+    /**
+     * The `type` of the nearest `package.json` that the goal was computed from, if any.
+     *
+     * @internal
+     */
+    packageJsonType?: string;
+    /**
+     * Whether the goal was detected from the file's syntax, because neither the host, the extension nor a
+     * `package.json` `type` declared it.
+     *
+     * @internal
+     */
+    goalIsDetected?: boolean;
 
     /** @internal */ scriptKind: ScriptKind;
 

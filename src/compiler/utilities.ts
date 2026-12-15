@@ -34,6 +34,7 @@ import {
     BindableStaticNameExpression,
     BindingElement,
     BindingElementOfBareOrAccessedRequire,
+    BindingName,
     Block,
     CallExpression,
     CallLikeExpression,
@@ -257,6 +258,7 @@ import {
     isArrowFunction,
     isAssertionExpression,
     isAutoAccessorPropertyDeclaration,
+    isAwaitExpression,
     isBigIntLiteral,
     isBinaryExpression,
     isBindingElement,
@@ -287,6 +289,7 @@ import {
     isExternalModule,
     isExternalModuleReference,
     isFileProbablyExternalModule,
+    isForOfStatement,
     isForStatement,
     isFunctionDeclaration,
     isFunctionExpression,
@@ -378,6 +381,7 @@ import {
     isTypeQueryNode,
     isTypeReferenceNode,
     isVariableDeclaration,
+    isVariableDeclarationList,
     isVariableStatement,
     isVoidExpression,
     isWhiteSpaceLike,
@@ -531,6 +535,7 @@ import {
     some,
     SortedArray,
     SourceFile,
+    SourceFileGoal,
     SourceFileLike,
     SourceFileMayBeEmittedHost,
     SourceMapSource,
@@ -2160,8 +2165,7 @@ export function isEffectiveExternalModule(node: SourceFile, compilerOptions: Com
 
 /**
  * Returns whether the top level of a source file is strict mode code without any directive: TypeScript files are
- * always strict, `.mjs` files have the Module goal and are strict, `.cjs` files are CommonJS and are not, and other
- * JavaScript files and declaration files are strict when their goal is a module.
+ * always strict, declaration files when they are modules, and JavaScript files when their goal is a module.
  *
  * @internal
  */
@@ -2172,10 +2176,85 @@ export function isSourceFileStrictByKindOrGoal(node: SourceFile): boolean {
             return !node.isDeclarationFile || isExternalModule(node);
         case ScriptKind.JS:
         case ScriptKind.JSX:
-            return fileExtensionIs(node.fileName, Extension.Mjs) || !fileExtensionIs(node.fileName, Extension.Cjs) && isExternalModule(node);
+            return node.goal === "module";
         default:
             return false;
     }
+}
+
+/**
+ * The goal of a source file as Node declares it: `.mjs` and `.mts` files are modules, `.cjs` and `.cts` files are
+ * CommonJS, and other files follow the `type` of the nearest `package.json`. Without one, Node detects the goal from
+ * the file's syntax ({@link hasModuleSyntax}), and this returns `undefined`.
+ *
+ * @internal
+ */
+export function getDeclaredSourceFileGoal(file: SourceFile, packageJsonType: string | undefined): SourceFileGoal | undefined {
+    if (file.scriptKind === ScriptKind.JSON) {
+        return "script";
+    }
+    if (fileExtensionIsOneOf(file.fileName, [Extension.Mjs, Extension.Mts, Extension.Dmts])) {
+        return "module";
+    }
+    if (fileExtensionIsOneOf(file.fileName, [Extension.Cjs, Extension.Cts, Extension.Dcts])) {
+        return "commonjs";
+    }
+    if (packageJsonType === "module" || packageJsonType === "commonjs") {
+        return packageJsonType;
+    }
+    return undefined;
+}
+
+const commonJSWrapperNames: ReadonlySet<string> = new Set(["require", "module", "exports", "__filename", "__dirname"]);
+
+/**
+ * Whether a file contains syntax that only a module may contain, as Node detects it for a file without a
+ * `package.json` `type`: an import or export declaration, `import.meta`, top-level `await`, or a top-level lexical
+ * declaration of a name of the CommonJS module wrapper.
+ *
+ * @internal
+ */
+export function hasModuleSyntax(file: SourceFile): boolean {
+    return some(file.statements, statement =>
+        isModuleSyntaxDeclaration(statement) ||
+        declaresCommonJSWrapperName(statement) ||
+        containsImportMeta(statement) ||
+        containsTopLevelAwait(statement));
+}
+
+function isModuleSyntaxDeclaration(statement: Statement): boolean {
+    return isImportDeclaration(statement) ? !statement.importClause?.isTypeOnly :
+        isExportDeclaration(statement) ? !statement.isTypeOnly :
+        isExportAssignment(statement) ? !statement.isExportEquals :
+        hasSyntacticModifier(statement, ModifierFlags.Export);
+}
+
+function declaresCommonJSWrapperName(statement: Statement): boolean {
+    if (isClassDeclaration(statement)) {
+        return !!statement.name && commonJSWrapperNames.has(idText(statement.name));
+    }
+    return isVariableStatement(statement) && !!(statement.declarationList.flags & NodeFlags.BlockScoped) &&
+        some(statement.declarationList.declarations, declaration => bindingNameDeclaresCommonJSWrapperName(declaration.name));
+}
+
+function bindingNameDeclaresCommonJSWrapperName(name: BindingName): boolean {
+    return isIdentifier(name) ? commonJSWrapperNames.has(idText(name)) :
+        some(name.elements, element => !isOmittedExpression(element) && bindingNameDeclaresCommonJSWrapperName(element.name));
+}
+
+function containsImportMeta(node: Node): boolean {
+    return isMetaProperty(node) && node.keywordToken === SyntaxKind.ImportKeyword && node.name.escapedText === "meta" ||
+        !!forEachChild(node, containsImportMeta);
+}
+
+function containsTopLevelAwait(node: Node): boolean {
+    if (isFunctionLike(node) || isClassStaticBlockDeclaration(node)) {
+        return false;
+    }
+    return isAwaitExpression(node) ||
+        isForOfStatement(node) && !!node.awaitModifier ||
+        isVariableDeclarationList(node) && (node.flags & NodeFlags.BlockScoped) === NodeFlags.AwaitUsing ||
+        !!forEachChild(node, containsTopLevelAwait);
 }
 
 /**

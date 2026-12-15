@@ -6057,6 +6057,7 @@ export function createNodeFactory(flags: NodeFactoryFlags, baseFactory: BaseNode
         node.scriptKind = 0;
         node.isDeclarationFile = false;
         node.hasNoDefaultLib = false;
+        node.goal = "script";
 
         node.transformFlags |= propagateChildrenFlags(node.statements) |
             propagateChildFlags(node.endOfFileToken);
