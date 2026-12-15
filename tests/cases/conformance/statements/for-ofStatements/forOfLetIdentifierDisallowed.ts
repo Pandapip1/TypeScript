@@ -1,10 +1,11 @@
 // @target: esnext
-// @ignoreDeprecations: 6.0
 // @strict: false
-// @alwaysStrict: false
+// @allowJs: true
+// @outDir: out
 // @noTypesAndSymbols: true
 
-var let: any, arr: any[] = [];
+// @filename: forOfLetIdentifierDisallowed.js
+var let, arr = [];
 
 // A 'for...of' head may not start with 'let'
 for (let.x of arr);

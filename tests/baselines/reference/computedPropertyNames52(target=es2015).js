@@ -11,7 +11,6 @@ for (let i = 0; i < 10; ++i) {
 
 
 //// [computedPropertyNames52-emit.js]
-"use strict";
 var _a;
 const array = [];
 for (let i = 0; i < 10; ++i) {

@@ -58,7 +58,6 @@ function flatMap(array, iterable = identity) {
 
 
 //// [templateInsideCallback.js]
-"use strict";
 /**
  * @typedef Oops
  * @template T

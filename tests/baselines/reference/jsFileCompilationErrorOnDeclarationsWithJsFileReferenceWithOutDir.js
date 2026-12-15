@@ -18,7 +18,6 @@ function bar() {
 class c {
 }
 //// [c.js]
-"use strict";
 function bar() {
 }
 //// [b.js]

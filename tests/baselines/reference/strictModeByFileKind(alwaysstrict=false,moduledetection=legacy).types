@@ -1,0 +1,79 @@
+//// [tests/cases/compiler/strictModeByFileKind.ts] ////
+
+=== sloppy.js ===
+var o = {};
+>o : {}
+>  : ^^
+>{} : {}
+>   : ^^
+
+with (o) {}
+>o : {}
+>  : ^^
+
+var n = 010;
+>n : number
+>  : ^^^^^^
+>010 : 8
+>    : ^
+
+=== script.cjs ===
+with (o) {}
+>o : {}
+>  : ^^
+
+var m = 010;
+>m : number
+>  : ^^^^^^
+>010 : 8
+>    : ^
+
+=== directive.js ===
+"use strict";
+>"use strict" : "use strict"
+>             : ^^^^^^^^^^^^
+
+with (o) {}
+>o : {}
+>  : ^^
+
+var d = 010;
+>d : number
+>  : ^^^^^^
+>010 : 8
+>    : ^
+
+=== module.js ===
+export {};
+with (o) {}
+>o : {}
+>  : ^^
+
+var e = 010;
+>e : number
+>  : ^^^^^^
+>010 : 8
+>    : ^
+
+=== module.mjs ===
+with (o) {}
+>o : {}
+>  : ^^
+
+var f = 010;
+>f : number
+>  : ^^^^^^
+>010 : 8
+>    : ^
+
+=== script.ts ===
+with (o) {}
+>o : {}
+>  : ^^
+
+var g = 010;
+>g : number
+>  : ^^^^^^
+>010 : 8
+>    : ^
+

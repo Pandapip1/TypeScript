@@ -1,7 +1,7 @@
 //// [tests/cases/conformance/statements/for-ofStatements/forOfLetIdentifierDisallowed.ts] ////
 
-//// [forOfLetIdentifierDisallowed.ts]
-var let: any, arr: any[] = [];
+//// [forOfLetIdentifierDisallowed.js]
+var let, arr = [];
 
 // A 'for...of' head may not start with 'let'
 for (let.x of arr);

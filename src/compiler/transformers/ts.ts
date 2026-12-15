@@ -47,7 +47,6 @@ import {
     FunctionExpression,
     FunctionLikeDeclaration,
     GetAccessorDeclaration,
-    getAlwaysStrict,
     getEffectiveBaseTypeNode,
     getEmitFlags,
     getEmitModuleKind,
@@ -121,6 +120,7 @@ import {
     isShorthandPropertyAssignment,
     isSimpleInlineableExpression,
     isSourceFile,
+    isSourceFileStrictByKindOrGoal,
     isStatement,
     isTemplateLiteral,
     isTryStatement,
@@ -836,13 +836,13 @@ export function transformTypeScript(context: TransformationContext): Transformer
     }
 
     function visitSourceFile(node: SourceFile) {
-        const alwaysStrict = getAlwaysStrict(compilerOptions) &&
+        const ensureUseStrict = isSourceFileStrictByKindOrGoal(node) &&
             !(isExternalModule(node) && moduleKind >= ModuleKind.ES2015) &&
             !isJsonSourceFile(node);
 
         return factory.updateSourceFile(
             node,
-            visitLexicalEnvironment(node.statements, sourceElementVisitor, context, /*start*/ 0, alwaysStrict),
+            visitLexicalEnvironment(node.statements, sourceElementVisitor, context, /*start*/ 0, ensureUseStrict),
         );
     }
 

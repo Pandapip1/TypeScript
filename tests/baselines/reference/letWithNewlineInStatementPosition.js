@@ -1,7 +1,7 @@
 //// [tests/cases/conformance/es6/variableDeclarations/letWithNewlineInStatementPosition.ts] ////
 
-//// [letWithNewlineInStatementPosition.ts]
-var let: any, x: any;
+//// [letWithNewlineInStatementPosition.js]
+var let, x;
 
 if (false) let // ASI
 {}
@@ -46,7 +46,6 @@ if (false) let
 
 
 //// [letWithNewlineInStatementPosition.js]
-"use strict";
 var let, x;
 if (false)
     let; // ASI

@@ -5,5 +5,4 @@ function foo(...a) { }
 
 
 //// [b.js]
-"use strict";
 function foo(...a) { }

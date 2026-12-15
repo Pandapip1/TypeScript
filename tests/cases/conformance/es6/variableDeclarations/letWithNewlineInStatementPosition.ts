@@ -1,11 +1,13 @@
 // @target: esnext
-// @ignoreDeprecations: 6.0
 // @strict: false
-// @alwaysStrict: true, false
+// @allowJs: true
+// @checkJs: true
+// @outDir: out
 // @allowUnreachableCode: true
 // @noTypesAndSymbols: true
 
-var let: any, x: any;
+// @filename: letWithNewlineInStatementPosition.js
+var let, x;
 
 if (false) let // ASI
 {}

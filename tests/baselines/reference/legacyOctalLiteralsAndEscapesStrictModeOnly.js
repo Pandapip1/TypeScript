@@ -54,6 +54,7 @@ class C {
     }
 }
 //// [b.js]
+"use strict";
 var m1 = 8;
 var m2 = 8;
 var t1 = "\07";

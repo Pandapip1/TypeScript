@@ -41,7 +41,6 @@ import {
     FunctionDeclaration,
     FunctionExpression,
     GeneratedIdentifierFlags,
-    getAlwaysStrict,
     getEmitFlags,
     getEmitModuleKind,
     getEmitScriptTarget,
@@ -112,6 +111,7 @@ import {
     isShorthandPropertyAssignment,
     isSimpleCopiableExpression,
     isSimpleInlineableExpression,
+    isSourceFileStrictByKindOrGoal,
     isSpreadElement,
     isStatement,
     isStringLiteral,
@@ -277,7 +277,7 @@ export function transformModule(context: TransformationContext): (x: SourceFile 
         startLexicalEnvironment();
 
         const statements: Statement[] = [];
-        const ensureUseStrict = getAlwaysStrict(compilerOptions) || isExternalModule(currentSourceFile);
+        const ensureUseStrict = isSourceFileStrictByKindOrGoal(currentSourceFile);
         const statementOffset = factory.copyPrologue(node.statements, statements, ensureUseStrict && !isJsonSourceFile(node), topLevelVisitor);
 
         if (shouldEmitUnderscoreUnderscoreESModule()) {

@@ -83,7 +83,6 @@ var asConst2 = /** @type {const} */({
 "use strict";
 var W;
 //// [b.js]
-"use strict";
 // @ts-check
 var W = /** @type {string} */ ( /** @type {*} */(4));
 var W = /** @type {string} */ (4); // Error

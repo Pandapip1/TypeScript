@@ -563,7 +563,7 @@ export function transformES2018(context: TransformationContext): (x: SourceFile 
     function visitSourceFile(node: SourceFile): SourceFile {
         const ancestorFacts = enterSubtree(
             HierarchyFacts.SourceFileExcludes,
-            isEffectiveStrictModeSourceFile(node, compilerOptions) ?
+            isEffectiveStrictModeSourceFile(node) ?
                 HierarchyFacts.StrictModeSourceFileIncludes :
                 HierarchyFacts.SourceFileIncludes,
         );

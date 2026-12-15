@@ -37,6 +37,5 @@ class C {
 }
 const test8 = new C();
 //// [file1.js]
-"use strict";
 /** @type {ClassComponent<any>} */
 const test9 = new C();

@@ -171,7 +171,7 @@ export function transformES2017(context: TransformationContext): (x: SourceFile 
         }
 
         setContextFlag(ContextFlags.NonTopLevel, false);
-        setContextFlag(ContextFlags.HasLexicalThis, !isEffectiveStrictModeSourceFile(node, compilerOptions));
+        setContextFlag(ContextFlags.HasLexicalThis, !isEffectiveStrictModeSourceFile(node));
         const visited = visitEachChild(node, visitor, context);
         addEmitHelpers(visited, context.readEmitHelpers());
         return visited;

@@ -21,7 +21,6 @@ const x = {
 };
 exports.x = x;
 //// [main.js]
-"use strict";
 const x = require('./ch').x;
 x;
 x.grey;

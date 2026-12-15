@@ -101,7 +101,6 @@ var ctor: new (s: string) => { s: string };
 
 
 //// [a.js]
-"use strict";
 /** @type {String} */
 var S;
 /** @type {string} */

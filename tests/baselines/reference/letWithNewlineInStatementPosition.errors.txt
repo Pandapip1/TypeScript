@@ -1,9 +1,9 @@
-letWithNewlineInStatementPosition.ts(34,12): error TS1156: 'let' declarations can only be declared inside a block.
-letWithNewlineInStatementPosition.ts(35,12): error TS1156: 'let' declarations can only be declared inside a block.
+letWithNewlineInStatementPosition.js(34,12): error TS1156: 'let' declarations can only be declared inside a block.
+letWithNewlineInStatementPosition.js(35,12): error TS1156: 'let' declarations can only be declared inside a block.
 
 
-==== letWithNewlineInStatementPosition.ts (2 errors) ====
-    var let: any, x: any;
+==== letWithNewlineInStatementPosition.js (2 errors) ====
+    var let, x;
     
     if (false) let // ASI
     {}

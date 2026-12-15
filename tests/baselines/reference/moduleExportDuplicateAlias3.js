@@ -16,7 +16,6 @@ const result = apply.toFixed()
 
 
 //// [moduleExportAliasDuplicateAlias.js]
-"use strict";
 exports.apply = undefined;
 exports.apply = undefined;
 function a() { }
@@ -26,7 +25,6 @@ exports.apply = 'ok';
 var OK = exports.apply.toUpperCase();
 exports.apply = 1;
 //// [test.js]
-"use strict";
 const { apply } = require('./moduleExportAliasDuplicateAlias');
 const result = apply.toFixed();
 

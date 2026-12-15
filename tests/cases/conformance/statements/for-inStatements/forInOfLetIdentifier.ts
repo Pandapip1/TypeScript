@@ -1,10 +1,11 @@
 // @target: esnext
-// @ignoreDeprecations: 6.0
 // @strict: false
-// @alwaysStrict: true, false
+// @allowJs: true
+// @outDir: out
 // @noTypesAndSymbols: true
 
-var let: any, obj: any = {}, arr: any[] = [];
+// @filename: forInOfLetIdentifier.js
+var let, obj = {}, arr = [];
 
 // 'let' not followed by a binding identifier, '{' or '[' is an identifier
 for (let in obj);

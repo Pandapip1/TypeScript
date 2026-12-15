@@ -167,10 +167,7 @@ Output::
 
 
 
-//// [/user/username/projects/myproject/a.js]
-foo().hello;
-
-
+//// [/user/username/projects/myproject/a.js] file written with same contents
 
 
 Program root files: [
@@ -224,11 +221,7 @@ Output::
 
 
 
-//// [/user/username/projects/myproject/a.js]
-"use strict";
-foo().hello;
-
-
+//// [/user/username/projects/myproject/a.js] file written with same contents
 
 
 Program root files: [

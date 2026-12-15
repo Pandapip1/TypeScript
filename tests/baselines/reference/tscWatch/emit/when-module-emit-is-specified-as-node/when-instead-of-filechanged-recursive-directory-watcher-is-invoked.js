@@ -56,7 +56,6 @@ Output::
 //// [/home/src/tslibs/TS/Lib/lib.es2025.full.d.ts] *Lib*
 
 //// [/home/src/projects/a/rootFolder/project/Static/scripts/Scripts/Javascript.js]
-"use strict";
 var zz = 10;
 
 

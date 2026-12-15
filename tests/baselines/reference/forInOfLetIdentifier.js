@@ -1,7 +1,7 @@
 //// [tests/cases/conformance/statements/for-inStatements/forInOfLetIdentifier.ts] ////
 
-//// [forInOfLetIdentifier.ts]
-var let: any, obj: any = {}, arr: any[] = [];
+//// [forInOfLetIdentifier.js]
+var let, obj = {}, arr = [];
 
 // 'let' not followed by a binding identifier, '{' or '[' is an identifier
 for (let in obj);

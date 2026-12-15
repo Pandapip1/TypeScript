@@ -33,7 +33,6 @@ import {
     ForOfStatement,
     ForStatement,
     FunctionDeclaration,
-    getAlwaysStrict,
     getEmitFlags,
     getExternalHelpersModuleName,
     getExternalModuleNameLiteral,
@@ -62,7 +61,6 @@ import {
     isDestructuringAssignment,
     isEffectiveExternalModule,
     isExpression,
-    isExternalModule,
     isExternalModuleImportEqualsDeclaration,
     isFileLevelReservedGeneratedIdentifier,
     isForInitializer,
@@ -82,6 +80,7 @@ import {
     isPrefixUnaryExpression,
     isPropertyAssignment,
     isShorthandPropertyAssignment,
+    isSourceFileStrictByKindOrGoal,
     isSpreadElement,
     isStatement,
     isStringLiteral,
@@ -357,7 +356,7 @@ export function transformSystemModule(context: TransformationContext): (x: Sourc
         startLexicalEnvironment();
 
         // Add any prologue directives.
-        const ensureUseStrict = getAlwaysStrict(compilerOptions) || isExternalModule(currentSourceFile);
+        const ensureUseStrict = isSourceFileStrictByKindOrGoal(currentSourceFile);
         const statementOffset = factory.copyPrologue(node.statements, statements, ensureUseStrict, topLevelVisitor);
 
         // var __moduleName = context_1 && context_1.id;

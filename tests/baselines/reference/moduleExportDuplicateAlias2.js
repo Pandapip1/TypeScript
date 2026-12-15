@@ -13,14 +13,12 @@ apply()
 
 
 //// [moduleExportAliasDuplicateAlias.js]
-"use strict";
 module.exports.apply = undefined;
 function a() { }
 module.exports.apply = a;
 module.exports.apply = a;
 module.exports.apply();
 //// [test.js]
-"use strict";
 const { apply } = require('./moduleExportAliasDuplicateAlias');
 apply();
 

@@ -2159,11 +2159,21 @@ export function isEffectiveExternalModule(node: SourceFile, compilerOptions: Com
 }
 
 /**
+ * Returns whether the top level of a source file is strict mode code without any directive: TypeScript files are
+ * always strict, and other files are strict when their goal is a module.
+ *
+ * @internal
+ */
+export function isSourceFileStrictByKindOrGoal(node: SourceFile): boolean {
+    return !node.isDeclarationFile && (node.scriptKind === ScriptKind.TS || node.scriptKind === ScriptKind.TSX) || isExternalModule(node);
+}
+
+/**
  * Returns whether the source file will be treated as if it were in strict mode at runtime.
  *
  * @internal
  */
-export function isEffectiveStrictModeSourceFile(node: SourceFile, compilerOptions: CompilerOptions): boolean {
+export function isEffectiveStrictModeSourceFile(node: SourceFile): boolean {
     // We can only verify strict mode for JS/TS files
     switch (node.scriptKind) {
         case ScriptKind.JS:
@@ -2178,19 +2188,8 @@ export function isEffectiveStrictModeSourceFile(node: SourceFile, compilerOption
     if (node.isDeclarationFile) {
         return false;
     }
-    // If `alwaysStrict` is set, then treat the file as strict.
-    if (getAlwaysStrict(compilerOptions)) {
-        return true;
-    }
     // Starting with a "use strict" directive indicates the file is strict.
-    if (startsWithUseStrict(node.statements)) {
-        return true;
-    }
-    if (isExternalModule(node) || getIsolatedModules(compilerOptions)) {
-        // Modules are always strict.
-        return true;
-    }
-    return false;
+    return isSourceFileStrictByKindOrGoal(node) || startsWithUseStrict(node.statements);
 }
 
 /** @internal */

@@ -83,7 +83,6 @@ import {
     FunctionExpression,
     FunctionLikeDeclaration,
     GetAccessorDeclaration,
-    getAlwaysStrict,
     getAssignedExpandoInitializer,
     getAssignmentDeclarationKind,
     getAssignmentDeclarationPropertyAccessKind,
@@ -212,6 +211,7 @@ import {
     isShorthandPropertyAssignment,
     isSignedNumericLiteral,
     isSourceFile,
+    isSourceFileStrictByKindOrGoal,
     isSpecialPropertyDeclaration,
     isStatic,
     isString,
@@ -544,10 +544,8 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
     // state used for emit helpers
     var emitFlags: NodeFlags;
 
-    // If this file is an external module, then it is automatically in strict-mode according to
-    // ES6.  If it is not an external module, then we'll determine if it is in strict mode or
-    // not depending on if we see "use strict" in certain places or if we hit a class/namespace
-    // or if compiler options contain alwaysStrict.
+    // TypeScript files and external modules are always in strict mode. Other files are in strict
+    // mode depending on if we see "use strict" in certain places or if we hit a class/namespace.
     var inStrictMode: boolean;
 
     // If we are binding an assignment pattern, we will bind certain expressions differently.
@@ -577,7 +575,7 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         file = f;
         options = opts;
         languageVersion = getEmitScriptTarget(options);
-        inStrictMode = bindInStrictMode(file, opts);
+        inStrictMode = isSourceFileStrictByKindOrGoal(file);
         classifiableNames = new Set();
         symbolCount = 0;
 
@@ -620,16 +618,6 @@ function createBinder(): (file: SourceFile, options: CompilerOptions) => void {
         hasFlowEffects = false;
         inAssignmentPattern = false;
         emitFlags = NodeFlags.None;
-    }
-
-    function bindInStrictMode(file: SourceFile, opts: CompilerOptions): boolean {
-        if (getAlwaysStrict(opts) && !file.isDeclarationFile) {
-            // bind in strict mode source files with alwaysStrict option
-            return true;
-        }
-        else {
-            return !!file.externalModuleIndicator;
-        }
     }
 
     function createSymbol(flags: SymbolFlags, name: __String): Symbol {

@@ -17,13 +17,10 @@ var elemE = <e>{true}</e>;
 
 
 //// [a.js]
-"use strict";
 var elemA = 42;
 //// [b.jsx]
-"use strict";
 var elemB = <b>{"test"}</b>;
 //// [c.js]
-"use strict";
 var elemC = <c>{42}</c>;
 //// [d.js]
 "use strict";

@@ -13,7 +13,6 @@ module.exports = function loader(options) {}
 
 
 //// [index.js]
-"use strict";
 /**
  * @typedef Options
  * @property {string} opt

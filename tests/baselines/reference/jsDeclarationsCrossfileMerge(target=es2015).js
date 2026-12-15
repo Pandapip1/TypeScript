@@ -18,7 +18,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 function validate() { }
 exports.default = validate;
 //// [index.js]
-"use strict";
 const m = require("./exporter");
 module.exports = m.default;
 module.exports.memberName = "thing";

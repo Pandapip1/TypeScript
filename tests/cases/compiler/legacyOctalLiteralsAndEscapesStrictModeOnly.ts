@@ -1,7 +1,5 @@
 // @target: esnext
-// @ignoreDeprecations: 6.0
 // @strict: false
-// @alwaysStrict: true, false
 // @allowJs: true
 // @outDir: out
 

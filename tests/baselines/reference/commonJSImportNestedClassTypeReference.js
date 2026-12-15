@@ -18,7 +18,6 @@ exports.K = NS.K;
 
 
 //// [mod1.js]
-"use strict";
 var NS = {};
 NS.K = class {
     values() {
@@ -27,7 +26,6 @@ NS.K = class {
 };
 exports.K = NS.K;
 //// [main.js]
-"use strict";
 const { K } = require("./mod1");
 /** @param {K} k */
 function f(k) {

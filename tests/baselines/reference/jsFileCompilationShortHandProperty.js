@@ -12,7 +12,6 @@ function foo() {
 
 
 //// [out.js]
-"use strict";
 function foo() {
     var a = 10;
     var b = "Hello";

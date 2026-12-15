@@ -18,7 +18,6 @@ class c {
 }
 //# sourceMappingURL=a.js.map
 //// [b.js]
-"use strict";
 function bar() {
 }
 //# sourceMappingURL=b.js.map

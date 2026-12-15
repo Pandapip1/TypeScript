@@ -23,6 +23,5 @@ exports.equal()
 /// <reference path="node.d.ts"/>
 var myAssert = require('assert');
 //// [app.js]
-"use strict";
 exports.equal = myAssert.equal;
 exports.equal();

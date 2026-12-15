@@ -33,7 +33,6 @@ const test = (base) => {
 
 
 //// [base.js]
-"use strict";
 class Base {
     constructor() { }
 }
@@ -43,7 +42,6 @@ const BaseFactory = () => {
 BaseFactory.Base = Base;
 module.exports = BaseFactory;
 //// [file.js]
-"use strict";
 /** @typedef {import('./base')} BaseFactory */
 /**
  * @callback BaseFactoryFactory
